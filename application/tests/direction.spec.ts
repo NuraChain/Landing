@@ -47,7 +47,7 @@ beforeEach(() =>
 
                 if (String(url).includes('explorer'))
                 {
-                    return { indexed: { transactions: 1 } };
+                    return { total: 1 };
                 }
 
                 return batched

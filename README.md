@@ -149,7 +149,7 @@ Slices, for driving one area without remembering file names:
 
 The server half carries its own suite: the blog content loader, the fallback policy, the
 public API over the composed edge pipeline — request id, security headers and the rate
-limiter included — the price relay's memo and stale-while-failing grace window, and the SEO
+limiter included — the two relays' memo and stale-while-failing grace window, and the SEO
 head each server-rendered page is served with.
 
 ## CI

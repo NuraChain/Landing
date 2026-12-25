@@ -45,9 +45,10 @@ const HELLO = post({ slug: 'hello', tags: ['release'] }, [
 const site = (posts: LoadedPost[] = [HELLO]): ReturnType<typeof buildApp> => buildApp({
     store: new BlogContent(posts),
     whitepaper: whitepaper({}, [chapter('en', { title: 'Nura Chain Whitepaper' })]),
-    // Reachable and always down: no spec reaches the network, and the price tile is not what
+    // Reachable and always down: no spec reaches the network, and the live tiles are not what
     // any of this is about.
     market: { read: () => Promise.reject(new Error('No price source in this test.')) },
+    explorer: { read: () => Promise.reject(new Error('No explorer in this test.')) },
     dev: false,
     pages: { routes, renderer: renderPage, shell: SHELL }
 });

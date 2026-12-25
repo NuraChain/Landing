@@ -1,8 +1,8 @@
 // Upstream failure modes: what each of the four reads does when the service answers with
 // something other than 200.
 //
-// Three separate hosts sit behind these figures - the Nura RPC, the Nura explorer and
-// CoinGecko - and each has its own way of saying no. A rate-limited price feed and a
+// Three separate sources sit behind these figures - the Nura RPC, this site's relay of the
+// explorer, and CoinGecko - and each has its own way of saying no. A rate-limited price feed and a
 // gateway-timed-out RPC must both end up as "unavailable" rather than as a rendered zero.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
@@ -38,7 +38,7 @@ const failOnly = (target: 'rpc' | 'batch' | 'explorer' | 'prices', code: number)
 
         if (href.includes('explorer'))
         {
-            return Promise.resolve(target === 'explorer' ? status(code) : ok({ indexed: { transactions: 5 } }));
+            return Promise.resolve(target === 'explorer' ? status(code) : ok({ total: 5 }));
         }
 
         if (batched)
@@ -82,7 +82,7 @@ describe('HTTP status handling', () =>
             resetNetworkStats();
             failOnly('explorer', code);
 
-            await expect(totalTransactions(), `explorer ${ code }`).rejects.toThrow(new RegExp(`Explorer answered ${ code }`, 'u'));
+            await expect(totalTransactions(), `explorer ${ code }`).rejects.toThrow(new RegExp(`explorer relay answered ${ code }`, 'u'));
         }
     });
 
@@ -131,9 +131,8 @@ describe('transport failures', () =>
         await expect(blockHeight()).rejects.toThrow(/Failed to fetch/u);
     });
 
-    // A CORS block surfaces in the browser as a rejected fetch, which is the explorer's
-    // permanent state until it sends the header.
-    it('propagates a CORS-style rejection from the explorer', async () =>
+    // A dropped connection, an offline reader and a CORS block all surface as a rejected fetch.
+    it('propagates a rejected fetch of the transaction total', async () =>
     {
         vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('NetworkError when attempting to fetch resource.')));
 

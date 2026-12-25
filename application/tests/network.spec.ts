@@ -13,7 +13,7 @@ const json = (body: unknown): Response => ({
 const height = (hex: string): Response => json({ jsonrpc: '2.0', id: 1, result: hex });
 
 const stats = (transactions: number): Response =>
-    json({ chain: { chainId: 1020 }, head: 4452, indexed: { blocks: 4452, transactions } });
+    json({ total: transactions });
 
 describe('blockHeight', () =>
 {
@@ -118,11 +118,16 @@ describe('totalTransactions', () =>
         vi.unstubAllGlobals();
     });
 
-    it('reads the chain-wide total out of the explorer index', async () =>
+    it('reads the chain-wide total from this site, never from the explorer', async () =>
     {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(stats(1)));
+        // The explorer sends no CORS header, so a request to it is one every browser refuses:
+        // the tile showed an em-dash for as long as this went there directly.
+        const fetchMock = vi.fn().mockResolvedValue(stats(1));
+
+        vi.stubGlobal('fetch', fetchMock);
 
         await expect(totalTransactions()).resolves.toBe(1);
+        expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/explorer/transactions');
     });
 
     it('reads a zero total as a number, not as missing', async () =>
@@ -147,18 +152,18 @@ describe('totalTransactions', () =>
 
     it('rejects when the payload carries no total', async () =>
     {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ head: 4452, indexed: { blocks: 4452 } })));
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ head: 4452 })));
 
         await expect(totalTransactions()).rejects.toThrow('no transaction total');
     });
 
     it('keeps its cache separate from the height cache', async () =>
     {
-        // The explorer is blocked cross-origin while the RPC is not, so the failing reader
-        // must not poison the working one - they are separate memos for exactly this.
+        // The two have different sources, so a failing reader must not poison the working one -
+        // they are separate memos for exactly this.
         const fetchMock = vi.fn().mockImplementation((url: string) =>
             String(url).includes('explorer')
-                ? Promise.reject(new Error('CORS'))
+                ? Promise.reject(new Error('offline'))
                 : Promise.resolve(height('0x1148')));
 
         vi.stubGlobal('fetch', fetchMock);

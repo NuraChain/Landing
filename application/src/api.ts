@@ -32,6 +32,9 @@ export type {
  */
 export type { NuraPrice as NuraPriceWire } from '../../server/src/schemas.ts';
 
+/** The transaction relay's wire shape. */
+export type { ChainTransactions } from '../../server/src/schemas.ts';
+
 /**
  * SSR loads with an EMPTY manifest and that is deliberate, though no longer for the reason it
  * once was: loaders DO run on the server now. The server's manifest simply does not come from

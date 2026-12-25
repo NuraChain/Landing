@@ -6,10 +6,12 @@ import { array } from '@azerothjs/schema';
 
 import { pageCount, toCards, toDetail } from './blog/present.ts';
 import type { SiteContent } from './content.ts';
+import { createTransactionsGateway, type TransactionsGateway } from './explorer/transactions.ts';
 import { createPriceGateway, type PriceGateway } from './market/price.ts';
 import { buildLlmsTxt } from './seo/llms.ts';
 import { buildSitemap } from './seo/sitemap.ts';
 import {
+    chainTransactions,
     nuraPrice,
     pageQuery,
     postDetail,
@@ -51,7 +53,7 @@ export const LOCALES: NonNullable<KitOptions['locales']> = {
 };
 
 /**
- * Everything the api reads: the content, already off disk, and where the price comes from.
+ * Everything the api reads: the content, already off disk, and where two live figures come from.
  *
  * `SiteContent` is the blog AND the whitepaper, in one object - see content.ts for why the two
  * are never passed loose.
@@ -66,6 +68,9 @@ export interface ApiDeps extends SiteContent
      * swap having a bad afternoon.
      */
     market?: PriceGateway;
+
+    /** Where the transaction total comes from. Defaults to the live explorer; injected likewise. */
+    explorer?: TransactionsGateway;
 }
 
 /**
@@ -83,6 +88,7 @@ export function createApi(deps: ApiDeps)
 {
     const { store, whitepaper } = deps;
     const market = deps.market ?? createPriceGateway();
+    const explorer = deps.explorer ?? createTransactionsGateway();
 
     return {
         blog: feature('/blog', (routes) => ({
@@ -169,9 +175,8 @@ export function createApi(deps: ApiDeps)
          *
          * Unguarded and read-only, like the blog: it states a public fact and changes nothing.
          *
-         * This is the ONLY figure on the site the browser cannot fetch for itself - see the
-         * header of `market/price.ts` for why the swap's API is unreachable cross-origin. It
-         * is deliberately the whole feature: a proxy for one number, not a market data
+         * The browser cannot fetch it for itself - see the header of `market/price.ts` for why
+         * the swap's API is unreachable cross-origin. It is deliberately the whole feature: a proxy for one number, not a market data
          * service. Pools, volume and the token list all stay where they already live.
          */
         market: feature('/market', (routes) => ({
@@ -195,6 +200,29 @@ export function createApi(deps: ApiDeps)
                      */
                     throw new HttpError(503, 'The swap did not answer.', {
                         code: 'price-unavailable',
+                        expose: true
+                    });
+                }
+            })
+        })),
+
+        /**
+         * How many transactions the chain has processed, relayed from the explorer.
+         *
+         * The same shape as the price, for the same reason, and a 503 for the same reason too.
+         * One number: the explorer's blocks, addresses and search stay where they live.
+         */
+        explorer: feature('/explorer', (routes) => ({
+            transactions: routes.get('/transactions', { output: chainTransactions }, async () =>
+            {
+                try
+                {
+                    return await explorer.read();
+                }
+                catch
+                {
+                    throw new HttpError(503, 'The explorer did not answer.', {
+                        code: 'transactions-unavailable',
                         expose: true
                     });
                 }

@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Total transactions shows a number.** The browser asked the explorer directly, which sends no
+  CORS header, so every browser refused the answer and the tile was an em-dash from the day it
+  was written. The server asks once a minute and relays it, as it already did for the price.
 - **Page two of the blog named page one as its canonical**, which tells a crawler to drop it and
   the articles only it lists. Each page is its own now, and a page past the end is `noindex`.
 - **Persian and Arabic dates read in order.** They were pinned left to right, so "۱۹ آذر ۱۴۰۵"

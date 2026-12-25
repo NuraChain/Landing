@@ -19,9 +19,9 @@ import { useLocale } from '../stores/locale';
  * card below) or what it promises (tokenomics above).
  *
  * Each tile tracks its own source, because they fail apart: height and TVL come from the
- * RPC and resolve today; the transaction total comes from the explorer and cannot resolve
- * in any browser until it sends CORS headers; the price comes from our own server relaying
- * the swap. Sharing one loading flag would let a blocked tile hide the working ones.
+ * RPC, straight from the browser; the transaction total and the price come from our own
+ * server, relaying the explorer and the swap. Sharing one loading flag would let a dead
+ * source hide the working ones.
  *
  * A note on the price tile, because this file used to argue against having one. The
  * objection was that the coin traded nowhere, so any price would have to be invented, and

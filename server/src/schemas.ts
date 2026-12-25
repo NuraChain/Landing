@@ -152,3 +152,14 @@ export const nuraPrice = object({
     at: string()
 });
 export type NuraPrice = Infer<typeof nuraPrice>;
+
+/**
+ * Every transaction the chain has processed, from the explorer's index.
+ *
+ * No timestamp, unlike the price: a count that is a few minutes old is a few transactions
+ * short, not wrong in a way anybody acts on.
+ */
+export const chainTransactions = object({
+    total: number({ int: true, min: 0 })
+});
+export type ChainTransactions = Infer<typeof chainTransactions>;

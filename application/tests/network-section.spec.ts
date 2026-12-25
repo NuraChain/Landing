@@ -47,7 +47,7 @@ const routeFetch = (sources: Sources): ReturnType<typeof vi.fn> =>
 
         if (target.includes('explorer'))
         {
-            return (sources.explorer ?? (() => Promise.resolve(ok({ indexed: { transactions: 42 } }))))();
+            return (sources.explorer ?? (() => Promise.resolve(ok({ total: 42 }))))();
         }
 
         // The TVL reader posts a JSON ARRAY to the same RPC url the height reader uses.
@@ -144,8 +144,8 @@ describe('NetworkSection tile states', () =>
         await vi.waitFor(() => expect(tile(container, 'transactions')).toBe('—'));
     });
 
-    // The documented reason the tiles hold separate flags: the explorer is blocked
-    // cross-origin while the RPC is not, so one dead source must not blank the others.
+    // The documented reason the tiles hold separate flags: each has a source of its own that
+    // goes down on its own, so one dead source must not blank the others.
     it('keeps the working tiles alive when one source is dead', async () =>
     {
         routeFetch({ explorer: () => Promise.reject(new Error('CORS')) });

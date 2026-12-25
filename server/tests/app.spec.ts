@@ -79,6 +79,7 @@ describe('which language a page is served in', () =>
             ...content,
             dev: false,
             market: { read: () => Promise.reject(new Error('No price source in this test.')) },
+            explorer: { read: () => Promise.reject(new Error('No explorer in this test.')) },
             // A `client` route with no renderer: the mount serves the shell, which is exactly
             // the path that carries its own stamp. The component is never constructed.
             pages: { routes: [{ path: '/blog', component: () => [], render: 'client' }], shell }

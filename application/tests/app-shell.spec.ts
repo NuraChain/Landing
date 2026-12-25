@@ -39,7 +39,7 @@ beforeEach(() =>
         }
         if (href.includes('explorer'))
         {
-            return Promise.resolve(ok({ indexed: { transactions: 1 } }));
+            return Promise.resolve(ok({ total: 1 }));
         }
 
         return Promise.resolve((init?.body ?? '').trimStart().startsWith('[')

@@ -117,8 +117,8 @@ const pageError: KitErrorObserver = (error, context) =>
  * The ONE api this process holds.
  *
  * Built here rather than inside `buildApp` because both halves of the boot need the same
- * instance: its price gateway carries the one-minute memo, and a second instance would be a
- * second memo asking the swap on its own schedule.
+ * instance: its relays carry the one-minute memos, and a second instance would be a second
+ * pair asking the swap and the explorer on its own schedule.
  */
 const api = createApi(content);
 

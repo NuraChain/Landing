@@ -12,6 +12,7 @@ import type { App } from '@azerothjs/http';
 
 import { buildApp } from '../../src/app.ts';
 import { BlogContent, type LoadedPost, type PostRow, type TranslationRow } from '../../src/blog/content.ts';
+import type { TransactionsGateway } from '../../src/explorer/transactions.ts';
 import type { PriceGateway } from '../../src/market/price.ts';
 import type { PostLocale } from '../../src/schemas.ts';
 import type { WhitepaperContent, WhitepaperTranslation } from '../../src/whitepaper/content.ts';
@@ -44,11 +45,17 @@ export interface HarnessOptions
      * premise is that a red build is a real change rather than somebody else's outage.
      */
     market?: PriceGateway;
+
+    /** The transaction total's source. Refuses by default, for the reason above. */
+    explorer?: TransactionsGateway;
 }
 
-/** The default gateway: reachable, and always down. */
+/** The default gateways: reachable, and always down. */
 const offlineMarket: PriceGateway = {
     read: () => Promise.reject(new Error('No price source in this test.'))
+};
+const offlineExplorer: TransactionsGateway = {
+    read: () => Promise.reject(new Error('No explorer in this test.'))
 };
 
 /** One language of a post, with everything a spec does not care about already filled in. */
@@ -120,7 +127,8 @@ export function harness(options: HarnessOptions = {}): Harness
         whitepaper: options.whitepaper ?? whitepaper(),
         pdfDir: options.pdfDir,
         dev: false,
-        market: options.market ?? offlineMarket
+        market: options.market ?? offlineMarket,
+        explorer: options.explorer ?? offlineExplorer
     });
 
     const get = (path: string): Promise<Response> => app.handle(new Request(`http://local${ path }`));

@@ -2,18 +2,18 @@
 // crossing this half makes, and it re-exports the wire shapes for exactly this. The shape is
 // declared once in `server/src/schemas.ts`, so a field added there cannot drift from what is
 // read here without the compiler saying so.
-import type { NuraPriceWire } from '../api';
+import type { ChainTransactions, NuraPriceWire } from '../api';
 
-import { BRIDGE_TOKENS, EXPLORER_URL, RPC_URL } from './content/site';
+import { BRIDGE_TOKENS, RPC_URL } from './content/site';
 
 /**
- * Live figures for the network section, read from the two services that hold them.
+ * Live figures for the network section.
  *
  * They are kept as SEPARATE readers because they fail separately. The RPC answers with
- * `Access-Control-Allow-Origin: *` and works from the browser today; the explorer sends no
- * ACAO at all plus an explicit `cross-origin-resource-policy: same-origin`, so every
- * browser read of it fails until it opts in (see `totalTransactions`). One dead source must
- * not blank the tile the other one feeds.
+ * `Access-Control-Allow-Origin: *` and is read from the browser directly; the explorer and the
+ * swap send no ACAO at all plus an explicit `cross-origin-resource-policy: same-origin`, so
+ * this site's own server reads those two and relays a number each. One dead source must not
+ * blank the tile another one feeds.
  */
 
 /** One minute, so a reader refreshing the page does not re-hit either service per visit. */
@@ -25,9 +25,7 @@ const resets: (() => void)[] = [];
  * A one-minute memo around a single async read.
  *
  * Callers arriving mid-flight join that request rather than opening their own, and a
- * failure is NOT cached - the next call retries instead of pinning an error for a minute,
- * which matters most for the explorer, whose first success may come from a config change
- * rather than from anything this page does.
+ * failure is NOT cached - the next call retries instead of pinning an error for a minute.
  */
 const cachedReader = <T>(read: () => Promise<T>): (() => Promise<T>) =>
 {
@@ -119,41 +117,33 @@ export const blockHeight = cachedReader(async (): Promise<number> =>
     return height;
 });
 
-interface ExplorerStats
-{
-    indexed?: { transactions?: number };
-}
+/** Same origin, like `RELAY_URL` below, and for the same reason. */
+const TRANSACTIONS_URL = '/api/explorer/transactions';
 
 /**
- * Every transaction the chain has ever processed, from the explorer's own index.
+ * Every transaction the chain has ever processed, by way of this site's own server.
  *
- * This is the ONLY sustainable source for the figure. A browser could add it up itself with
- * batched `eth_getBlockTransactionCountByNumber` calls - measured at ~11 requests and five
- * seconds over 5,200 blocks - but the chain mints roughly 28,800 blocks a day at its 3s
- * block time, so that scan passes a minute of loading inside a week and only ever gets
- * worse. The explorer already holds the total; it just has to say so cross-origin.
- *
- * TODO(infra): this rejects on every browser until the explorer returns
- * `Access-Control-Allow-Origin: https://nurachain.net` on /api/stats. Nothing here needs to
- * change when it does - the tile starts resolving on its own.
+ * The explorer's index is the ONLY sustainable source for the figure. A browser could add it up
+ * itself with batched `eth_getBlockTransactionCountByNumber` calls - measured at ~11 requests
+ * and five seconds over 5,200 blocks - but the chain mints roughly 28,800 blocks a day at its
+ * 3s block time, so that scan passes a minute of loading inside a week and only ever gets
+ * worse. The explorer holds the total and refuses to say it cross-origin, so
+ * `server/src/explorer/transactions.ts` asks and relays one number.
  */
 export const totalTransactions = cachedReader(async (): Promise<number> =>
 {
-    const response = await fetch(`${ EXPLORER_URL }/api/stats`, {
-        headers: { accept: 'application/json' }
-    });
+    const response = await fetch(TRANSACTIONS_URL, { headers: { accept: 'application/json' } });
 
     if (!response.ok)
     {
-        throw new Error(`Explorer answered ${ response.status }`);
+        throw new Error(`The explorer relay answered ${ response.status }`);
     }
 
-    const body = await response.json() as ExplorerStats;
-    const total = body.indexed?.transactions;
+    const { total } = await response.json() as Partial<ChainTransactions>;
 
     if (typeof total !== 'number' || !Number.isFinite(total))
     {
-        throw new Error('Explorer returned no transaction total');
+        throw new Error('The explorer relay returned no transaction total');
     }
 
     return total;
@@ -326,11 +316,11 @@ const RELAY_URL = '/api/market/price';
 /**
  * What one NURA is worth, by way of this site's own server.
  *
- * The ONE figure on this page that is not read from its source directly, and the detour is
- * forced rather than chosen: swap.nurachain.net sends no `Access-Control-Allow-Origin` and
- * an explicit `cross-origin-resource-policy: same-origin`, so the fetch this file would
- * otherwise make is refused before it leaves the browser - the same wall `totalTransactions`
- * is still stuck behind. `server/src/market/price.ts` reads the swap and relays one number.
+ * Not read from its source directly, and the detour is forced rather than chosen:
+ * swap.nurachain.net sends no `Access-Control-Allow-Origin` and an explicit
+ * `cross-origin-resource-policy: same-origin`, so the fetch this file would otherwise make is
+ * refused by the browser - the same wall `totalTransactions` goes around.
+ * `server/src/market/price.ts` reads the swap and relays one number.
  *
  * Same one-minute memo as its neighbours, over a server memoising for the same minute: one
  * request per reader per minute to our own origin, and one request per minute to the swap

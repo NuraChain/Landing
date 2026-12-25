@@ -69,21 +69,23 @@ deploy-env.ts  two lines `npm start` imports first: NODE_ENV defaults to product
                RUNTIME's own dev flag, which is read before .env is ever loaded
 blog/content.ts the blog, read off disk at boot - loadArticles + an in-memory index
 blog/present.ts the fallback policy - which translation a given reader is served
-market/price.ts the ONE outbound call this half makes - see below
+relay.ts       the memo and the grace window under both outbound calls this half makes
+market/price.ts, explorer/transactions.ts  the two calls themselves - see below
 seo/           article.ts (the whitepaper PDF's body), sitemap.ts, llms.ts (/llms.txt), address.ts,
                meta.ts (attr, directionOf)
 main.ts        config, connections, the listening process
 ```
 
-**The price relay is the only thing this server fetches.** Every other live figure is read
-straight from the browser, because the RPC allows it. `swap.nurachain.net` does not: it sends
-no `Access-Control-Allow-Origin` and an explicit `cross-origin-resource-policy: same-origin`,
-so `GET /api/market/price` exists to read the swap's WNURA quote server-side and relay one
-number. It memoises for the same minute the browser does, keeps answering with its last good
-reading for fifteen minutes after the swap goes quiet, and answers 503 when it has nothing -
-never an empty 200, because the tile distinguishes "asked and got nothing" from "still asking".
-The gateway is injectable (`ApiDeps.market`) and the suite's harness defaults it to one that
-always refuses, so no spec can reach the network by forgetting to stub it.
+**Two relays are the only things this server fetches.** The block height and TVL are read
+straight from the browser, because the RPC allows it. `swap.nurachain.net` and
+`explorer.nurachain.net` do not: both send no `Access-Control-Allow-Origin` and an explicit
+`cross-origin-resource-policy: same-origin`. So `GET /api/market/price` reads the swap's WNURA
+quote and `GET /api/explorer/transactions` the explorer's indexed total, server-side, and each
+relays one number. Both sit on `relay.ts`: a memo for the same minute the browser keeps, the
+last good reading for fifteen minutes after the source goes quiet, and then a 503 - never an
+empty 200, because the tile distinguishes "asked and got nothing" from "still asking". The
+gateways are injectable (`ApiDeps.market`, `ApiDeps.explorer`) and the suite's harness defaults
+them to ones that always refuse, so no spec can reach the network by forgetting to stub it.
 
 **Two ways to reach a wallet, one file each.** `lib/wallet.ts` is the only code that hands
 anything to an extension - discovery is EIP-6963, the reader names the wallet in the picker, and
@@ -649,8 +651,8 @@ nothing binds a port, touches the disk or reaches the network, so a red build is
 change. `tests/content.spec.ts` is the one exception and reads the repository's own cluster on
 purpose: that it loads in all ten languages IS the assertion.
 
-**Neither half trusts a spec to remember that.** The server harness defaults its price gateway
-to one that always refuses; `tests/setup.ts` does the same for the browser half's `fetch`, and
+**Neither half trusts a spec to remember that.** The server harness defaults both its
+relays to ones that always refuse; `tests/setup.ts` does the same for the browser half's `fetch`, and
 a spec that forgets to stub fails by name instead of opening a socket. That default is not
 decoration: `api.ts` falls back to `GET /api/_manifest` when a page carries no embedded
 manifest, which in a spec is always, and a relative url resolves against the happy-dom

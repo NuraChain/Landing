@@ -1,15 +1,16 @@
-// The one outbound call this server makes.
+// What one NURA is worth, read from the swap.
 //
-// Everything else the site shows about the chain is read straight from the browser: the RPC
-// sends `Access-Control-Allow-Origin: *`, so `lib/network.ts` talks to it directly and this
-// process never sees a block height. The swap is different. Its market API sends NO
+// Most of what the site shows about the chain is read straight from the browser: the RPC sends
+// `Access-Control-Allow-Origin: *`, so `lib/network.ts` talks to it directly and this process
+// never sees a block height. The swap is different. Its market API sends NO
 // `Access-Control-Allow-Origin` at all and adds `cross-origin-resource-policy: same-origin`,
-// so a fetch from nurachain.net is refused by every browser - the same wall the explorer's
-// transaction total has been stuck behind since it was written.
+// so a fetch from nurachain.net is refused by every browser. The explorer is the same, and
+// `explorer/transactions.ts` is the same answer to it.
 //
-// Proxying is the difference between a tile that works today and a second TODO waiting on
-// somebody else's CORS config. It costs one memo on this side and nothing on the wire: the
-// browser was already going to make a request, and now it makes it to an origin that answers.
+// Proxying is the difference between a tile that works today and a TODO waiting on somebody
+// else's CORS config. It costs one memo on this side and nothing on the wire: the browser was
+// already going to make a request, and now it makes it to an origin that answers.
+import { createRelay, UPSTREAM_TIMEOUT_MS, type Relay, type RelayOptions } from '../relay.ts';
 import type { NuraPrice } from '../schemas.ts';
 
 /**
@@ -32,22 +33,6 @@ const TOKENS_URL = 'https://swap.nurachain.net/api/market/tokens';
  */
 const SYMBOL = 'WNURA';
 
-/** Matches the browser-side memo in `lib/network.ts`, so neither layer re-caches the other. */
-const TTL_MS = 60_000;
-
-/**
- * How long a good reading keeps answering after the swap stops responding.
- *
- * Well past the TTL, because the failure this covers is a restart or a blip on a sibling
- * service, and a price from four minutes ago is a far better answer than an em-dash. Bounded
- * because it stops being true eventually, and a thin pool can move a long way in a quarter of
- * an hour - see the caveat on the tile itself.
- */
-const GRACE_MS = 15 * 60_000;
-
-/** A hung upstream must not hold this server's request open behind it. */
-const TIMEOUT_MS = 5_000;
-
 /**
  * Guards against a list that is not the small fixed one this reads. The swap ships three
  * tokens; a reply with thousands is a different service answering, not a busy day.
@@ -60,41 +45,23 @@ interface MarketToken
     priceUsd?: unknown;
 }
 
-export interface PriceGateway
-{
-    /** The current price, from the memo when it is warm and from the swap when it is not. */
-    read: () => Promise<NuraPrice>;
-}
-
-export interface PriceGatewayOptions
-{
-    /** Injected by the suite so no spec reaches the network. Defaults to the global. */
-    fetch?: typeof globalThis.fetch;
-    /** Injected by the suite so cache expiry can be tested without waiting a minute. */
-    now?: () => number;
-}
-
 /**
- * Reads the swap's price for NURA.
- *
- * A factory rather than a module-level memo, and that is not a style preference: both halves
- * of this repository lean on module singletons, `npm run test:shuffle` is the gate that
- * catches them, and a cache shared across specs would make the first file to run decide what
- * every later one sees. One gateway per app instance means one cache per app instance.
+ * A thin pool can move a long way in the quarter of an hour a relay keeps answering for, which
+ * is why the reading carries its own timestamp and the tile its own caveat.
  */
-export function createPriceGateway(options: PriceGatewayOptions = {}): PriceGateway
+export type PriceGateway = Relay<NuraPrice>;
+
+/** Reads the swap's price for NURA. */
+export function createPriceGateway(options: RelayOptions = {}): PriceGateway
 {
     const call = options.fetch ?? globalThis.fetch;
     const now = options.now ?? Date.now;
 
-    let cached: { at: number; value: NuraPrice } | null = null;
-    let inFlight: Promise<NuraPrice> | null = null;
-
-    const readUpstream = async (): Promise<NuraPrice> =>
+    return createRelay(async () =>
     {
         const response = await call(TOKENS_URL, {
             headers: { accept: 'application/json' },
-            signal: AbortSignal.timeout(TIMEOUT_MS)
+            signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
         });
 
         if (!response.ok)
@@ -127,43 +94,5 @@ export function createPriceGateway(options: PriceGatewayOptions = {}): PriceGate
         }
 
         return { usd, at: new Date(now()).toISOString() };
-    };
-
-    return {
-        read: () =>
-        {
-            if (cached !== null && now() - cached.at < TTL_MS)
-            {
-                return Promise.resolve(cached.value);
-            }
-
-            inFlight ??= readUpstream()
-                .then((value) =>
-                {
-                    cached = { at: now(), value };
-
-                    return value;
-                })
-                .catch((error: unknown) =>
-                {
-                    // A stale-but-recent reading beats nothing, and it carries its own
-                    // timestamp so nobody downstream has to guess how old it is. Note the
-                    // cache is NOT refreshed here: the grace window runs from the last
-                    // SUCCESS, so a swap that stays down expires rather than being kept
-                    // alive by its own failures.
-                    if (cached !== null && now() - cached.at < GRACE_MS)
-                    {
-                        return cached.value;
-                    }
-
-                    throw error;
-                })
-                .finally(() =>
-                {
-                    inFlight = null;
-                });
-
-            return inFlight;
-        }
-    };
+    }, now);
 }
