@@ -57,6 +57,24 @@ import { article as whyBuildOnAnEvmCompatibleChain } from './why-build-on-an-evm
 import { article as whySoManyEvmChains } from './why-so-many-evm-chains/article.ts';
 import { article as zkevmProofsEthereumEip8025 } from './zkevm-proofs-ethereum-eip-8025/article.ts';
 
+import { article as whatIsBaziche } from './what-is-baziche/article.ts';
+import { article as bazicheOnlineGames } from './baziche-online-games/article.ts';
+import { article as playHokmOnline } from './play-hokm-online/article.ts';
+import { article as playBackgammonOnline } from './play-backgammon-online/article.ts';
+import { article as backgammonDoublingCube } from './backgammon-doubling-cube/article.ts';
+import { article as playLudoOnline } from './play-ludo-online/article.ts';
+import { article as ludoRulesAndTeamPlay } from './ludo-rules-and-team-play/article.ts';
+import { article as playChessOnline } from './play-chess-online/article.ts';
+import { article as turnBasedGamesOnline } from './turn-based-games-online/article.ts';
+import { article as playGamesWithFriendsOnline } from './play-games-with-friends-online/article.ts';
+import { article as bazicheLeaderboardsAndSeasons } from './baziche-leaderboards-and-seasons/article.ts';
+import { article as whyBaziche } from './why-baziche/article.ts';
+import { article as bazicheOpenSource } from './baziche-open-source/article.ts';
+import { article as bazicheNoPayToWin } from './baziche-no-pay-to-win/article.ts';
+import { article as bazicheDiamondsAndShop } from './baziche-diamonds-and-shop/article.ts';
+import { article as bazichePrivacyAndSafety } from './baziche-privacy-and-safety/article.ts';
+import { article as earnMoneyWithBaziche } from './earn-money-with-baziche/article.ts';
+
 import type { Article } from './types.ts';
 
 export const ARTICLES: readonly Article[] = [
@@ -118,5 +136,27 @@ export const ARTICLES: readonly Article[] = [
     imfTokenizationRisks2026,
     railwayBreachCryptoTheft19Chains,
     ethereumGlamsterdamDelayEip8037,
-    pumpFunFomoCrossChainBridges
+    pumpFunFomoCrossChainBridges,
+
+    // The Baziche cluster of 10 December 2026: baziche.com, the games site built on NuraChain.
+    // Every fact about it was read that day from the site's own interface and public catalogue,
+    // and none of it describes paid tables or markets, which the live catalogue has switched off.
+    // The hub is last so it reads as the newest of a batch that shares one timestamp.
+    earnMoneyWithBaziche,
+    bazichePrivacyAndSafety,
+    bazicheDiamondsAndShop,
+    bazicheNoPayToWin,
+    bazicheOpenSource,
+    whyBaziche,
+    bazicheLeaderboardsAndSeasons,
+    playGamesWithFriendsOnline,
+    turnBasedGamesOnline,
+    playChessOnline,
+    ludoRulesAndTeamPlay,
+    playLudoOnline,
+    backgammonDoublingCube,
+    playBackgammonOnline,
+    playHokmOnline,
+    bazicheOnlineGames,
+    whatIsBaziche
 ];
