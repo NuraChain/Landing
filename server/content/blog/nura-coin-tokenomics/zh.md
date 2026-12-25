@@ -46,7 +46,7 @@ curl -s https://rpc.nurachain.net -X POST \
 
 ## 持有 NURA
 
-任何支持自定义 EVM 网络的钱包都能持有它——网络参数见[把 Nura Chain 添加到你的钱包](/blog/add-nura-chain-to-your-wallet)。此外还有 Nura Wallet，一款为这条网络打造的自托管钱包，提供 Android、Windows 和 Linux 版本。
+任何支持自定义 EVM 网络的钱包都能持有它——网络参数见[把 Nura Chain 添加到你的钱包](/blog/add-nura-chain-to-your-wallet)。此外还有 Nura Wallet，一款为这条网络打造的自托管钱包，提供 iPhone、Android、Mac、Windows 和 Linux 版本。
 
 无论用哪一款，自托管意味着私钥归你，责任也归你。助记词一旦丢失就没有找回途径，在这条网络上如此，在任何网络上都如此。
 

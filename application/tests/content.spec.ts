@@ -283,12 +283,12 @@ describe('outbound links', () =>
         }
     });
 
-    it('points the download tiles at release assets, not at a bare repo page', () =>
+    it('points the download tiles at release assets and store listings, not at a bare repo page', () =>
     {
         for (const entry of DOWNLOADS.filter((download) => download.url !== null))
         {
             expect(entry.url, entry.id)
-                .toMatch(/^https:\/\/(github\.com|play\.google\.com|chromewebstore\.google\.com)\//u);
+                .toMatch(/^https:\/\/(github\.com|play\.google\.com|apps\.apple\.com|chromewebstore\.google\.com)\//u);
         }
     });
 });

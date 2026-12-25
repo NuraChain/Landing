@@ -46,7 +46,7 @@ Cette distinction mérite d'être intériorisée. Sur n'importe quelle chaîne, 
 
 ## Détenir des NURA
 
-Tout portefeuille acceptant un réseau EVM personnalisé peut en détenir — les valeurs du réseau figurent dans [ajouter Nura Chain à votre portefeuille](/blog/add-nura-chain-to-your-wallet). Il existe aussi Nura Wallet, un portefeuille auto-dépositaire conçu pour ce réseau, avec des versions Android, Windows et Linux.
+Tout portefeuille acceptant un réseau EVM personnalisé peut en détenir — les valeurs du réseau figurent dans [ajouter Nura Chain à votre portefeuille](/blog/add-nura-chain-to-your-wallet). Il existe aussi Nura Wallet, un portefeuille auto-dépositaire conçu pour ce réseau, avec des versions iPhone, Android, Mac, Windows et Linux.
 
 Quel que soit votre choix, l'auto-conservation signifie que les clés sont à vous, et la responsabilité aussi. Il n'existe aucune voie de récupération pour une phrase de récupération perdue, ni sur ce réseau ni sur un autre.
 

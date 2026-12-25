@@ -363,7 +363,7 @@ describe('the head a crawler reads', () =>
         expect(blocks.map((block) => block['@type'])).toEqual(['WebSite', 'Organization', 'SoftwareApplication']);
         expect(blocks[0]!.inLanguage).toBe('fa');
         // Only systems with a published build: a "coming soon" tile is not an operating system.
-        expect(blocks[2]!.operatingSystem).toBe('Android, Windows, Linux, Chrome');
+        expect(blocks[2]!.operatingSystem).toBe('iOS, Android, Windows, macOS, Linux, Chrome');
     });
 
     it('ends an article on links to others, with their titles, in the document', async () =>

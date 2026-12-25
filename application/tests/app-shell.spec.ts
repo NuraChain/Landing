@@ -220,15 +220,14 @@ describe('link safety', () =>
      * an empty destination and to assistive tech as nothing at all - an anchor without an href
      * has no link role and takes no focus, so the attribute described a control that did not
      * exist. The assertion is written against DOWNLOADS rather than against whatever the markup
-     * happens to render, so it keeps meaning the day iOS ships and the counts change.
+     * happens to render, so it kept meaning the day iOS shipped and every row became a link;
+     * the row with no build is rendered on its own in `components.spec.ts`.
      */
-    it('renders unreleased platforms as inert tiles, not dead links', () =>
+    it('renders every platform as a link to its build, or as an inert tile', () =>
     {
         const { container } = mount('/');
         const rows = [...container.querySelectorAll('#wallet-platforms > li')];
-        const unreleased = DOWNLOADS.filter((entry) => entry.url === null);
 
-        expect(unreleased.length).toBeGreaterThan(0);
         // Every platform still gets a row - the point is that they are all on one footing.
         expect(rows).toHaveLength(DOWNLOADS.length);
 

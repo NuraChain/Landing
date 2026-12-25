@@ -43,7 +43,7 @@ Ethereum Virtual Machine — это среда исполнения, котор�
 
 - RPC-эндпоинт. `https://rpc.nurachain.net` отвечает на стандартный Ethereum JSON-RPC и отдаёт разрешающие заголовки CORS, поэтому страница в браузере может читать из него напрямую. Об этом — в материале [подключение к RPC Nura Chain](/blog/connect-to-nura-chain-rpc).
 - Обозреватель блоков. [Nura Explorer](https://explorer.nurachain.net) индексирует блоки, транзакции и переводы. Именно там вы убеждаетесь, что отправленное действительно произошло, и его разбор — в статье [как читать обозреватель Nura Chain](/blog/how-to-use-nura-chain-explorer).
-- Nura Wallet — некастодиальный кошелёк со сборками для Android, Windows и Linux. Это не единственный вход: подойдёт любой EVM-кошелёк, принимающий пользовательскую сеть, что и разбирает [добавление Nura Chain в кошелёк](/blog/add-nura-chain-to-your-wallet).
+- Nura Wallet — некастодиальный кошелёк со сборками для iPhone, Android, Mac, Windows и Linux. Это не единственный вход: подойдёт любой EVM-кошелёк, принимающий пользовательскую сеть, что и разбирает [добавление Nura Chain в кошелёк](/blog/add-nura-chain-to-your-wallet).
 
 Есть также мост, выпускающий обёрнутые представления BNB, BTC, ETH и USDT в сети Nura в виде обычных контрактов ERC-20, и интерфейс обмена по адресу `https://swap.nurachain.net`.
 

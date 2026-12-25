@@ -19,9 +19,9 @@ export const article: Article = {
 
     // Carried over from the sqlite the store used to keep these in, not invented here:
     // these are the timestamps the cluster was actually published and last revised under.
-    // `updatedAt` moved on 2026-10-20, when the split dropped its locked portion.
+    // `updatedAt` moved on 2026-12-26, when the wallet reached the App Store.
     publishedAt: '2026-08-22T01:53:27.000Z',
-    updatedAt: '2026-10-20T00:00:00.000Z',
+    updatedAt: '2026-12-26T00:00:00.000Z',
     coverImage: null,
 
     heads: {

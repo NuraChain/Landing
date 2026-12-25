@@ -50,7 +50,7 @@ Si vous préférez éviter un terminal, ouvrez [Nura Explorer](https://explorer.
 
 ## Nura Wallet
 
-Il existe aussi un portefeuille conçu spécifiquement pour ce réseau. Nura Wallet est auto-dépositaire — les clés restent sur votre appareil — et propose des versions Android, Windows et Linux, liées depuis la page d'accueil. Le réseau y est déjà configuré, ce qui supprime toute cette procédure.
+Il existe aussi un portefeuille conçu spécifiquement pour ce réseau. Nura Wallet est auto-dépositaire — les clés restent sur votre appareil — et propose des versions iPhone, Android, Mac, Windows et Linux, liées depuis la page d'accueil. Le réseau y est déjà configuré, ce qui supprime toute cette procédure.
 
 Il n'est pas obligatoire. Nura Chain est un réseau EVM ordinaire et n'importe quel portefeuille acceptant un réseau personnalisé conviendra, ce qui est précisément l'intérêt d'[être compatible EVM](/blog/nura-chain-evm-compatibility). Utilisez celui auquel vous faites déjà confiance.
 

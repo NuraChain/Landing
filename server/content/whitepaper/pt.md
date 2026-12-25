@@ -87,7 +87,7 @@ Não afirmamos nada além disso. Não existe um sistema de votação para as con
 
 A Nura Wallet é o nosso próprio aplicativo de carteira. Ela guarda sua chave secreta no seu aparelho e só nele; o aplicativo não consegue gastar suas moedas sozinho, e nós também não. Seu código-fonte é público no GitHub, então qualquer pessoa pode ler o que ele faz.
 
-Ela está disponível para Android, tanto na Google Play quanto por download direto, para Windows e para Linux. As versões para iPhone e Mac ainda não saíram. Você não é obrigado a usá-la: qualquer carteira que permita adicionar uma rede personalizada, inclusive a MetaMask, funciona com a Nura Chain.
+Ela está disponível para Android, tanto na Google Play quanto por download direto, para Windows e para Linux. Também está na App Store para iPhone e iPad, e para Macs com chip da Apple (M1 ou posterior). Você não é obrigado a usá-la: qualquer carteira que permita adicionar uma rede personalizada, inclusive a MetaMask, funciona com a Nura Chain.
 
 ### 7.2 Nura Explorer
 

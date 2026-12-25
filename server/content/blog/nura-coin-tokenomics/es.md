@@ -46,7 +46,7 @@ Esa distinción merece interiorizarse. En cualquier cadena, el «suministro tota
 
 ## Guardar NURA
 
-Cualquier cartera que acepte una red EVM personalizada puede guardarlo; los valores de red están en [añadir Nura Chain a tu cartera](/blog/add-nura-chain-to-your-wallet). También existe Nura Wallet, una cartera de autocustodia hecha para esta red con versiones para Android, Windows y Linux.
+Cualquier cartera que acepte una red EVM personalizada puede guardarlo; los valores de red están en [añadir Nura Chain a tu cartera](/blog/add-nura-chain-to-your-wallet). También existe Nura Wallet, una cartera de autocustodia hecha para esta red con versiones para iPhone, Android, Mac, Windows y Linux.
 
 Uses lo que uses, autocustodia significa que las claves son tuyas y la responsabilidad también. No hay vía de recuperación para una frase semilla perdida, ni en esta red ni en ninguna otra.
 

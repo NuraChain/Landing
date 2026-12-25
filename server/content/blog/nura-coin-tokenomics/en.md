@@ -46,7 +46,7 @@ That distinction is worth internalising. On any chain, "total supply" for the na
 
 ## Holding NURA
 
-Any wallet that accepts a custom EVM network can hold it — the network values are in [adding Nura Chain to your wallet](/blog/add-nura-chain-to-your-wallet). There is also Nura Wallet, a self-custody wallet built for this network with builds for Android, Windows and Linux.
+Any wallet that accepts a custom EVM network can hold it — the network values are in [adding Nura Chain to your wallet](/blog/add-nura-chain-to-your-wallet). There is also Nura Wallet, a self-custody wallet built for this network with builds for iPhone, Android, Mac, Windows and Linux.
 
 Whatever you use, self-custody means the keys are yours and the responsibility is too. There is no recovery path for a lost seed phrase, on this network or any other.
 

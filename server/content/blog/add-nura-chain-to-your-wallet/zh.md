@@ -50,7 +50,7 @@ curl -s https://rpc.nurachain.net -X POST \
 
 ## Nura Wallet
 
-也有一款专为这条网络打造的钱包。Nura Wallet 是自托管的——私钥留在你的设备上——并提供 Android、Windows 和 Linux 版本，首页有下载链接。它出厂即配置好网络，因此整套流程都可以省掉。
+也有一款专为这条网络打造的钱包。Nura Wallet 是自托管的——私钥留在你的设备上——并提供 iPhone、Android、Mac、Windows 和 Linux 版本，首页有下载链接。它出厂即配置好网络，因此整套流程都可以省掉。
 
 它不是必需品。Nura Chain 是一条普通的 EVM 网络，任何支持自定义网络的钱包都可以用，这正是[EVM 兼容](/blog/nura-chain-evm-compatibility)的意义所在。用你本来就信任的那一个。
 

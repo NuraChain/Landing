@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The wallet's App Store listing**, behind both Apple tiles: one app for iPhone, iPad and a Mac
+  with an Apple chip. The whitepaper said neither was out and is at revision 1.4, PDFs
+  regenerated; the three articles that list the wallet's platforms name them.
 - **An address per language.** `/en/blog/x`, `/fa/blog/x` and eight more, with `hreflang` between
   them and a sitemap that lists all 700. Every language used to be negotiated behind one
   address, and Googlebot sends no `Accept-Language` - so it was served English every time and

@@ -46,7 +46,7 @@ Bu ayrım içselleştirilmeye değer. Herhangi bir zincirde yerel varlığın "t
 
 ## NURA tutmak
 
-Özel EVM ağı kabul eden herhangi bir cüzdan onu tutabilir — ağ değerleri [Nura Chain'i cüzdanınıza eklemek](/blog/add-nura-chain-to-your-wallet) yazısında. Ayrıca bu ağ için yapılmış, Android, Windows ve Linux sürümleri olan kendi saklamalı bir cüzdan olan Nura Wallet da var.
+Özel EVM ağı kabul eden herhangi bir cüzdan onu tutabilir — ağ değerleri [Nura Chain'i cüzdanınıza eklemek](/blog/add-nura-chain-to-your-wallet) yazısında. Ayrıca bu ağ için yapılmış, iPhone, Android, Mac, Windows ve Linux sürümleri olan kendi saklamalı bir cüzdan olan Nura Wallet da var.
 
 Hangisini kullanırsanız kullanın, kendi saklama anahtarların sizin olması demektir; sorumluluğun da öyle. Kaybolmuş bir kurtarma ifadesi için ne bu ağda ne başka bir ağda bir geri kazanım yolu vardır.
 

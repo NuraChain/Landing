@@ -50,7 +50,7 @@ Terminal kullanmamayı yeğliyorsanız [Nura Explorer](https://explorer.nurachai
 
 ## Nura Wallet
 
-Bu ağ için özel olarak yapılmış bir cüzdan da var. Nura Wallet kendi saklamalıdır — anahtarlar cihazınızda kalır — ve ana sayfadan bağlantı verilen Android, Windows ve Linux sürümleri vardır. Ağ içinde önceden yapılandırılmış gelir, bu da bütün bu işlemi ortadan kaldırır.
+Bu ağ için özel olarak yapılmış bir cüzdan da var. Nura Wallet kendi saklamalıdır — anahtarlar cihazınızda kalır — ve ana sayfadan bağlantı verilen iPhone, Android, Mac, Windows ve Linux sürümleri vardır. Ağ içinde önceden yapılandırılmış gelir, bu da bütün bu işlemi ortadan kaldırır.
 
 Zorunlu değildir. Nura Chain sıradan bir EVM ağıdır ve özel ağ kabul eden herhangi bir cüzdan iş görür; [EVM uyumlu olmanın](/blog/nura-chain-evm-compatibility) anlamı da tam olarak budur. Zaten güvendiğiniz cüzdanı kullanın.
 

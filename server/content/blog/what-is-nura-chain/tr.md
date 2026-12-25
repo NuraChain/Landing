@@ -43,7 +43,7 @@ Buradaki bloklar EIP-1559 taban ücreti taşır; yani işlemler London'dan bu ya
 
 - RPC uç noktası. `https://rpc.nurachain.net` standart Ethereum JSON-RPC'ye yanıt verir ve izin verici CORS başlıkları gönderir, böylece tarayıcıda çalışan bir sayfa doğrudan ondan okuyabilir. Bu konu [Nura Chain RPC'ye bağlanmak](/blog/connect-to-nura-chain-rpc) yazısında ele alınıyor.
 - Blok gezgini. [Nura Explorer](https://explorer.nurachain.net) blokları, işlemleri ve transferleri dizinler. Gönderdiğiniz şeyin gerçekten olduğunu orada doğrularsınız; anlatımı [Nura Chain gezgini nasıl okunur](/blog/how-to-use-nura-chain-explorer) yazısında.
-- Nura Wallet, Android, Windows ve Linux sürümleri olan kendi saklamalı bir cüzdan. Tek giriş yolu değil — özel ağ kabul eden herhangi bir EVM cüzdanı iş görür; bunu [Nura Chain'i cüzdanınıza eklemek](/blog/add-nura-chain-to-your-wallet) adım adım anlatıyor.
+- Nura Wallet, iPhone, Android, Mac, Windows ve Linux sürümleri olan kendi saklamalı bir cüzdan. Tek giriş yolu değil — özel ağ kabul eden herhangi bir EVM cüzdanı iş görür; bunu [Nura Chain'i cüzdanınıza eklemek](/blog/add-nura-chain-to-your-wallet) adım adım anlatıyor.
 
 Ayrıca BNB, BTC, ETH ve USDT'nin sarmalanmış temsillerini Nura üzerinde sıradan ERC-20 sözleşmeleri olarak basan bir köprü ve `https://swap.nurachain.net` adresinde bir takas arayüzü var.
 

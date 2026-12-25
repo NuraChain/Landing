@@ -87,7 +87,7 @@ Nura Chain 上的每一个余额都是公开的。打开 Nura Explorer，粘贴�
 
 Nura Wallet 是我们自己做的钱包应用。它把你的私钥只保存在你的设备上，别处都没有；这个应用自己没法花你的币，我们也不能。它的源代码公开在 GitHub 上，任何人都可以看看它到底在做什么。
 
-它有 Android 版（Google Play 上架版和直接下载版都有）、Windows 版和 Linux 版。iPhone 和 Mac 版本还没有推出。你不一定非用它不可：任何允许添加自定义网络的钱包，包括 MetaMask，都能用于 Nura Chain。
+它有 Android 版（Google Play 上架版和直接下载版都有）、Windows 版和 Linux 版。App Store 上也有 iPhone 和 iPad 版，搭载 Apple 芯片（M1 或更新）的 Mac 也能安装。你不一定非用它不可：任何允许添加自定义网络的钱包，包括 MetaMask，都能用于 Nura Chain。
 
 ### 7.2 Nura Explorer
 

@@ -42,18 +42,24 @@ export const RELEASES_URL = 'https://github.com/NuraChain/Wallet/releases';
  * .rpm, .AppImage, the split APKs - lives behind the releases link rather than in a matrix
  * nobody reads.
  *
- * Chrome is the one row that does not come from GitHub: the extension is distributed by the
- * Web Store and updates itself there. The url carries the listing's SLUG as well as its id -
+ * The store rows do not come from GitHub. The Chrome extension is distributed by the Web Store
+ * and updates itself there. The url carries the listing's SLUG as well as its id -
  * the bare `/detail/<id>` form answers 301 to exactly this address, so linking it would cost
  * every visitor a redirect for nothing.
- *
- * TODO(real-data): iOS and macOS have no published build yet.
  */
 const LATEST = `${ RELEASES_URL }/latest/download`;
 
+/**
+ * One App Store listing for both Apple rows, because it is one app: the store offers the
+ * iPhone and iPad build to a Mac as well, and only to a Mac with an Apple chip. Checked against
+ * the listing on 2026-12-26 - iOS 15, or macOS 12 on an M1 or later - so the macOS note says M1:
+ * an Intel Mac opens the same page and is offered nothing to install.
+ */
+const APP_STORE_URL = 'https://apps.apple.com/us/app/nura-wallet/id6816536281';
+
 export const DOWNLOADS: readonly Download[] =
 [
-    { id: 'ios', label: 'iOS', url: null, note: 'App Store' },
+    { id: 'ios', label: 'iOS', url: APP_STORE_URL, note: 'App Store' },
     {
         id: 'android',
         label: 'Android',
@@ -61,7 +67,7 @@ export const DOWNLOADS: readonly Download[] =
         note: 'Google Play'
     },
     { id: 'windows', label: 'Windows', url: `${ LATEST }/Nura-Wallet-Windows-x64-setup.exe`, note: '.exe · x64' },
-    { id: 'macos', label: 'macOS', url: null, note: 'Apple silicon' },
+    { id: 'macos', label: 'macOS', url: APP_STORE_URL, note: 'App Store · M1+' },
     { id: 'linux', label: 'Linux', url: `${ LATEST }/Nura-Wallet-Linux-amd64.deb`, note: '.deb · x64' },
     {
         id: 'chrome',

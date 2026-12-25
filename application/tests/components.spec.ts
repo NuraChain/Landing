@@ -12,18 +12,35 @@ import EmptyState from '../src/components/ui/empty-state.component.azeroth';
 import Skeleton from '../src/components/ui/skeleton.component.azeroth';
 import { useToasts } from '../src/stores/toasts';
 import CopyField from '../src/components/chain/copy-field.component.azeroth';
+import DownloadTile from '../src/components/chain/download-tile.component.azeroth';
 import SectionHeading from '../src/components/layout/section-heading.component.azeroth';
 import { brandIcon } from '../src/components/icons/brand-icon';
 import { flagSrc } from '../src/components/icons/flag-icon';
 import { icon } from '../src/components/icons/icon';
 import { platformIcon } from '../src/components/icons/platform-icon';
 import { DOWNLOADS, SOCIALS } from '../src/lib/content/site';
+import { en } from '../src/lib/i18n/en';
 import { LOCALES } from '../src/stores/locale';
 
 afterEach(() =>
 {
     cleanup();
     vi.restoreAllMocks();
+});
+
+describe('DownloadTile', () =>
+{
+    // Every platform on the site has a build now, so the landing page no longer renders this
+    // branch. It is the one that used to be an anchor with no destination.
+    it('states a platform with no build instead of linking it', () =>
+    {
+        const { container } = renderTest(() => DownloadTile({ entry: { id: 'linux', label: 'Linux', url: null, note: '.deb' } }));
+
+        expect(container.querySelector('a')).toBeNull();
+        expect(container.querySelector('[aria-disabled]')).toBeNull();
+        expect(container.textContent).toContain('Linux');
+        expect(container.textContent).toContain(en.wallet.comingSoon);
+    });
 });
 
 describe('Button', () =>

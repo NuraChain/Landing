@@ -50,7 +50,7 @@ If you would rather not use a terminal, open [Nura Explorer](https://explorer.nu
 
 ## Nura Wallet
 
-There is also a wallet built for this network specifically. Nura Wallet is self-custody — the keys stay on your device — and ships for Android, Windows and Linux, with builds linked from the home page. It comes with the network already configured, which removes this whole procedure.
+There is also a wallet built for this network specifically. Nura Wallet is self-custody — the keys stay on your device — and ships for iPhone, Android, Mac, Windows and Linux, with builds linked from the home page. It comes with the network already configured, which removes this whole procedure.
 
 It is not required. Nura Chain is an ordinary EVM network and any wallet that accepts a custom network works, which is rather the point of [being EVM-compatible](/blog/nura-chain-evm-compatibility). Use whichever you already trust.
 

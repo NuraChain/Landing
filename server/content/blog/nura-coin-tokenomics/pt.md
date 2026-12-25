@@ -46,7 +46,7 @@ Essa distinção merece ser internalizada. Em qualquer cadeia, "fornecimento tot
 
 ## Guardando NURA
 
-Qualquer carteira que aceite uma rede EVM personalizada pode guardá-lo — os valores da rede estão em [adicionar a Nura Chain à sua carteira](/blog/add-nura-chain-to-your-wallet). Existe também a Nura Wallet, uma carteira de autocustódia feita para esta rede com versões para Android, Windows e Linux.
+Qualquer carteira que aceite uma rede EVM personalizada pode guardá-lo — os valores da rede estão em [adicionar a Nura Chain à sua carteira](/blog/add-nura-chain-to-your-wallet). Existe também a Nura Wallet, uma carteira de autocustódia feita para esta rede com versões para iPhone, Android, Mac, Windows e Linux.
 
 Seja qual for a escolha, autocustódia significa que as chaves são suas e a responsabilidade também. Não há caminho de recuperação para uma frase semente perdida, nesta rede nem em nenhuma outra.
 

@@ -87,7 +87,7 @@ Bunun ötesinde bir iddiamız yok. Ağın kendi ayarları için, örneğin blokl
 
 Nura Wallet bizim kendi cüzdan uygulamamız. Gizli anahtarınızı cihazınızda ve yalnızca orada tutar; uygulama coinlerinizi kendi başına harcayamaz, biz de harcayamayız. Kaynak kodu GitHub'da herkese açık, yani ne yaptığını isteyen herkes okuyabilir.
 
-Android için hem Google Play'de hem doğrudan indirme olarak, ayrıca Windows ve Linux için mevcut. iPhone ve Mac sürümleri henüz çıkmadı. Onu kullanmak zorunda değilsiniz: özel ağ eklemenize izin veren her cüzdan, MetaMask dahil, Nura Chain ile çalışır.
+Android için hem Google Play'de hem doğrudan indirme olarak, ayrıca Windows ve Linux için mevcut. App Store'da iPhone ve iPad için, ayrıca Apple çipli (M1 veya daha yeni) Mac'ler için de var. Onu kullanmak zorunda değilsiniz: özel ağ eklemenize izin veren her cüzdan, MetaMask dahil, Nura Chain ile çalışır.
 
 ### 7.2 Nura Explorer
 

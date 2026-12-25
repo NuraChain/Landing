@@ -87,7 +87,7 @@ We do not claim anything beyond that. There is no voting system for the network'
 
 Nura Wallet is our own wallet app. It keeps your secret key on your device and only there; the app cannot spend your coins by itself, and neither can we. Its source code is public on GitHub, so anyone can read what it does.
 
-It is available for Android, both on Google Play and as a direct download, for Windows, and for Linux. Versions for iPhone and Mac are not out yet. You do not have to use it: any wallet that lets you add a custom network, MetaMask included, works with Nura Chain.
+It is available for Android, both on Google Play and as a direct download, for Windows, and for Linux. It is also on the App Store for iPhone and iPad, and for a Mac with an Apple chip (M1 or later). You do not have to use it: any wallet that lets you add a custom network, MetaMask included, works with Nura Chain.
 
 ### 7.2 Nura Explorer
 

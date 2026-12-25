@@ -87,7 +87,7 @@ Nous ne prétendons rien de plus. Il n'existe pas de système de vote pour les r
 
 Nura Wallet est notre propre application de portefeuille. Elle garde votre clé secrète sur votre appareil et nulle part ailleurs ; l'application ne peut pas dépenser vos jetons toute seule, et nous non plus. Son code source est public sur GitHub, donc n'importe qui peut lire ce qu'elle fait.
 
-Elle est disponible pour Android, à la fois sur Google Play et en téléchargement direct, pour Windows et pour Linux. Les versions pour iPhone et Mac ne sont pas encore sorties. Vous n'êtes pas obligé de l'utiliser : tout portefeuille qui permet d'ajouter un réseau personnalisé, MetaMask compris, fonctionne avec Nura Chain.
+Elle est disponible pour Android, à la fois sur Google Play et en téléchargement direct, pour Windows et pour Linux. Elle est aussi sur l'App Store pour iPhone et iPad, et pour les Mac dotés d'une puce Apple (M1 ou plus récente). Vous n'êtes pas obligé de l'utiliser : tout portefeuille qui permet d'ajouter un réseau personnalisé, MetaMask compris, fonctionne avec Nura Chain.
 
 ### 7.2 Nura Explorer
 

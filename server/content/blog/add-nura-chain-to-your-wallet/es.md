@@ -50,7 +50,7 @@ Si prefieres no usar una terminal, abre [Nura Explorer](https://explorer.nuracha
 
 ## Nura Wallet
 
-También existe una cartera hecha específicamente para esta red. Nura Wallet es de autocustodia —las claves se quedan en tu dispositivo— y tiene versiones para Android, Windows y Linux, enlazadas desde la página principal. Viene con la red ya configurada, lo que elimina todo este procedimiento.
+También existe una cartera hecha específicamente para esta red. Nura Wallet es de autocustodia —las claves se quedan en tu dispositivo— y tiene versiones para iPhone, Android, Mac, Windows y Linux, enlazadas desde la página principal. Viene con la red ya configurada, lo que elimina todo este procedimiento.
 
 No es obligatoria. Nura Chain es una red EVM corriente y sirve cualquier cartera que acepte una red personalizada, que es justamente el sentido de [ser compatible con EVM](/blog/nura-chain-evm-compatibility). Usa la que ya te merezca confianza.
 
