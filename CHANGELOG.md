@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Every package to its latest release.** Two are majors: anime.js 5, whose changed defaults
+  the hero and the section reveals do not depend on, and happy-dom 21, which the suite alone
+  uses. TypeScript stays at `^6.0.3`, because the AzerothJS compiler and typescript-eslint do
+  not accept 7 yet.
+- **The image runs Node 26.15.1 LTS on Debian trixie**, up from Node 24.12.0 on bookworm.
+
+### Fixed
+
+- **One TypeScript in the lockfile.** Both halves carried a nested 7.0.2 that their own
+  `^6.0.3` range refuses; they share the hoisted 6.0.3 now.
+- **`cross-spawn` to 7.1.2**, past three injection advisories on Windows. It is a
+  development dependency and was never in the image.
+
 ## [1.8.6] - 2026-10-24
 
 ### Removed

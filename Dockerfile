@@ -7,11 +7,11 @@
 # Behind nginx, Caddy or a tunnel, add `-e TRUST_PROXY=true` - see server/.env.example for why
 # that is not optional there, and why it is not baked in here.
 
-# Node 24 runs the server's TypeScript source as it is - there is no server build. Both stages
+# Node 26 runs the server's TypeScript source as it is - there is no server build. Both stages
 # share one base, glibc, whose bindings for rolldown, oxide and lightningcss are in the lockfile.
-ARG NODE_VERSION=24.12.0
+ARG NODE_VERSION=26.15.1
 
-FROM node:${NODE_VERSION}-bookworm-slim AS build
+FROM node:${NODE_VERSION}-trixie-slim AS build
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM node:${NODE_VERSION}-bookworm-slim
+FROM node:${NODE_VERSION}-trixie-slim
 
 ENV NODE_ENV=production
 ENV PORT=4200

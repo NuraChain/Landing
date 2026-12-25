@@ -35,7 +35,7 @@ disagrees with the code, the code is the source of truth — fix the note.
 | Framework | **AzerothJS 2.1.0** — not React, Vue or Svelte |
 | Components | `.azeroth` files, compiler syntax, no JSX and no hooks |
 | Reactivity | `state` / `derived` / `effect` / `cleanup` blocks; `createSignal` / `createStore` from `azerothjs` |
-| Motion | **anime.js v4**, but only through `src/lib/motion.ts` — the one authority that gates on `prefers-reduced-motion` and IntersectionObserver absence, so no section ever writes that guard itself |
+| Motion | **anime.js v5**, but only through `src/lib/motion.ts` — the one authority that gates on `prefers-reduced-motion` and IntersectionObserver absence, so no section ever writes that guard itself |
 | Scrolling | **Lenis v1** (`src/lib/smooth-scroll.ts`), wheel smoothing + hash-link glide, instantiated once in `main.azeroth`. Reduced-motion or no-ResizeObserver environments keep native scrolling; `scroll-behavior: smooth` is the no-JS fallback |
 | Language | TypeScript, strict |
 | Styling | **Tailwind CSS v4**, CSS-first config in `src/styles.css` (`@theme inline`). There is no `tailwind.config.js` |
@@ -460,7 +460,7 @@ Two RTL locales ship: `fa` and `ar`.
 
 ## Motion
 
-Anime.js v4, behind `lib/motion.ts`. Everything animated routes through that module so two
+Anime.js v5, behind `lib/motion.ts`. Everything animated routes through that module so two
 rules cannot be forgotten by a section written later - see its header.
 
 **The framework pattern.** Anime.js documents `createScope` for component frameworks
