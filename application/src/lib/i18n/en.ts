@@ -6,6 +6,14 @@ export const en: Strings =
 
     brand: 'Nura Chain',
 
+    meta:
+    {
+        homeTitle: 'Nura Chain (NURA) — open, EVM-compatible blockchain',
+        homeDescription: 'Nura Chain is an open, decentralized EVM blockchain with chain ID 1020: RPC endpoint, block explorer, NURA tokenomics and the self-custody Nura Wallet.',
+        blogTitle: 'Nura Chain Blog — guides and blockchain news explained',
+        blogDescription: 'Guides to Nura Chain, its RPC endpoint, block explorer and smart contracts, plus plain-language explainers of blockchain news with dated, sourced figures.'
+    },
+
     nav:
     {
         tokenomics: 'Tokenomics',
@@ -139,6 +147,7 @@ export const en: Strings =
         empty: 'No posts yet',
         emptyHint: 'Announcements and release notes will appear here.',
         readMore: 'Read',
+        readNext: 'Read next',
         published: 'Published',
         updated: 'Updated',
         everyTag: 'All',

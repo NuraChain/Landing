@@ -8,10 +8,12 @@
 // The one thing worth pinning is the trust boundary. A limiter keyed on the wrong address is
 // not a limiter that is slightly off - it is one global bucket for the whole internet, and the
 // site refusing strangers at random for the rest of every minute.
+import { gunzipSync } from 'node:zlib';
+
 import { describe, it, expect } from 'vitest';
 
 import { createHandler, RATE_LIMIT } from '../src/app.ts';
-import { harness } from './support/fixtures.ts';
+import { harness, post } from './support/fixtures.ts';
 
 /** A request as it arrives from a reverse proxy that appended the caller's address. */
 const forwarded = (ip: string): Request =>
@@ -57,6 +59,42 @@ describe('the edge pipeline', () =>
 
         expect(response.headers.get('ratelimit-limit')).toBe(String(RATE_LIMIT.limit));
         expect(response.headers.get('ratelimit-remaining')).toBe(String(RATE_LIMIT.limit - 1));
+    });
+
+    it('compresses with gzip, and never with brotli', async () =>
+    {
+        // Brotli runs at quality 11 in the framework: 1.3 seconds of CPU per request for the
+        // bundle. A browser offers both, so preferring it back is a one-word regression that
+        // shows up as a slow server and not as a failure.
+        const posts = Array.from({ length: 10 }, (_, at) => post({ slug: `post-${ at }` }));
+        const handler = createHandler(harness({ posts }).app, { trustProxy: true });
+        const ask = (encoding?: string): Promise<Response> => handler.handle(new Request('http://local/api/blog', {
+            headers: { 'x-forwarded-for': '203.0.113.6', ...(encoding === undefined ? {} : { 'accept-encoding': encoding }) }
+        }));
+
+        const plain = await ask();
+        const zipped = await ask('gzip, deflate, br, zstd');
+
+        expect(plain.headers.get('content-encoding')).toBeNull();
+        expect(zipped.headers.get('content-encoding')).toBe('gzip');
+        expect(zipped.headers.get('vary')).toContain('accept-encoding');
+        expect(gunzipSync(new Uint8Array(await zipped.arrayBuffer())).toString()).toBe(await plain.text());
+
+        // A refusal is still a refusal.
+        expect((await ask('br')).headers.get('content-encoding')).toBeNull();
+        expect((await ask('gzip;q=0, br')).headers.get('content-encoding')).toBeNull();
+    });
+
+    it('sends the built shell\'s own filename to the home page', async () =>
+    {
+        // Otherwise the asset fallback serves it: an empty page titled like the home page.
+        const handler = createHandler(harness().app, { trustProxy: true });
+        const response = await handler.handle(new Request('http://local/index.html', {
+            headers: { 'x-forwarded-for': '203.0.113.8' }
+        }));
+
+        expect(response.status).toBe(301);
+        expect(response.headers.get('location')).toBe('/');
     });
 
     it('still stamps the security headers and a request id', async () =>

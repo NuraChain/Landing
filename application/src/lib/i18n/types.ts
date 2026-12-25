@@ -18,6 +18,22 @@ export interface Strings
      */
     brand: string;
 
+    /**
+     * What a search result and a browser tab say for the two pages with no document behind
+     * them. A post and the whitepaper title themselves. Titles stay under ~60 characters and
+     * descriptions under ~160, which is where a result cuts them.
+     *
+     * English is also what `index.html` states, for every path no page owns;
+     * `tests/page-head.spec.ts` pins the two equal.
+     */
+    meta:
+    {
+        homeTitle: string;
+        homeDescription: string;
+        blogTitle: string;
+        blogDescription: string;
+    };
+
     nav:
     {
         tokenomics: string;
@@ -204,6 +220,8 @@ export interface Strings
         empty: string;
         emptyHint: string;
         readMore: string;
+        /** Heads the three links under an article. */
+        readNext: string;
         published: string;
         updated: string;
         /** Tag filter: the chip that clears it. */

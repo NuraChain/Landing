@@ -31,9 +31,9 @@ export default component About()
     pageHead({
         title: () => ABOUT_TITLE,
         description: () => ABOUT_DESCRIPTION,
-        path: '/about',
+        path: () => '/about',
         type: 'website',
-        robots: 'noindex, follow',
+        robots: () => 'noindex, follow',
         jsonLd: () => []
     });
 

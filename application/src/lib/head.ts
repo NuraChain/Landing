@@ -18,7 +18,7 @@
 import { useHead, useLocale as useDocumentLocale } from 'azerothjs';
 import type { HeadMeta } from 'azerothjs';
 
-import { NETWORK_NAME, SITE_URL } from './content/site';
+import { NETWORK_NAME, SITE_URL, SOCIALS } from './content/site';
 import type { Locale } from '../stores/locale';
 
 /**
@@ -55,11 +55,51 @@ export interface HeadImage
     height?: number;
 }
 
-/** The publisher every schema points at. There is no author system, so it is also the author. */
+/**
+ * The absolute address of one page in one language.
+ *
+ * Every language has its own url - `/fa/blog/x` beside `/en/blog/x` - because that is the only
+ * arrangement a search engine can index: Googlebot sends no `Accept-Language`, so ten languages
+ * negotiated behind one address were one English page to it. The kit does the routing and the
+ * `hreflang` set (`LOCALES` in `server/src/app.ts`); this is what a page calls ITSELF, and
+ * `server/src/seo/address.ts` is the sitemap's copy - `tests/page-head.spec.ts` pins the two.
+ */
+export const pageUrl = (locale: Locale, path: string): string =>
+    `${ SITE_URL }/${ locale }${ path === '/' ? '' : path }`;
+
+/**
+ * A page's title with the site's name behind it, where there is room for the name.
+ *
+ * A result cuts a title at about sixty characters and prints the site's name above it anyway,
+ * so on a long headline the suffix only pushes the end of the headline out of sight - and on
+ * one that already says "Nura Chain" it says it twice.
+ */
+const TITLE_LIMIT = 60;
+
+export function siteTitle(heading: string): string
+{
+    const full = `${ heading } — ${ NETWORK_NAME }`;
+
+    return heading.includes(NETWORK_NAME) || [...full].length > TITLE_LIMIT ? heading : full;
+}
+
+/** `@nurachainnet`, read off the one X address the site states. */
+const X_HANDLE = SOCIALS.filter((social) => social.id === 'x').map((social) => `@${ social.url.split('/').pop() ?? '' }`);
+
+/**
+ * The publisher every schema points at. There is no author system, so it is also the author.
+ *
+ * `sameAs` is what ties the name to its own accounts, and this name needs it: an unrelated
+ * wallet project trades a token under the same NURA ticker, and these links are how a search
+ * engine tells the two apart. They are the accounts the footer links, never a second list.
+ */
 export const organization = (): Record<string, unknown> => ({
     '@type': 'Organization',
+    '@id': `${ SITE_URL }/#organization`,
     name: NETWORK_NAME,
-    url: SITE_URL,
+    alternateName: 'NuraChain',
+    url: `${ SITE_URL }/`,
+    sameAs: SOCIALS.map((social) => social.url),
     // The square mark genuinely belongs here, where a logo is what is being described.
     logo: { '@type': 'ImageObject', url: `${ SITE_URL }/icon.png` }
 });
@@ -114,24 +154,29 @@ export interface PageHead
     title: () => string;
     description: () => string;
 
-    /** The canonical PATH (`/blog/x`); the origin is {@link SITE_URL}. */
-    path: string;
+    /**
+     * The page's PATH as the route table writes it (`/blog/x`) - no origin and no language,
+     * which {@link pageUrl} adds. A getter, because one component stays mounted while its
+     * address changes: the blog pages through `?page=`, and a post links to another post.
+     */
+    path: () => string;
 
     type: 'website' | 'article';
 
-    /** Only a page that wants something other than the site default states one. */
-    robots?: string;
+    /** Only a page that wants something other than {@link INDEXABLE} states one. */
+    robots?: () => string;
 
     /**
      * The language of the CONTENT, when it differs from the reader's.
      *
      * A post is written in one language and may be read by someone using another: `og:locale`
-     * names the language the words are in. Defaults to the reader's, which is right for every
-     * page whose copy comes from the string tables.
+     * names the language the words are in, and the CANONICAL follows it too - an English
+     * fallback served under `/tr/` is the page at `/en/`, not a second copy of it. Defaults to
+     * the reader's, which is right for every page whose copy comes from the string tables.
      */
     locale?: () => Locale;
 
-    /** Every other language this same url can be read in - true, because the switcher is client-side. */
+    /** Every other language this document can be read in. */
     alternates?: () => Locale[];
 
     article?: () => { publishedTime: string | null; modifiedTime: string; tags: string[] } | null;
@@ -141,6 +186,15 @@ export interface PageHead
 
     jsonLd: () => Record<string, unknown>[];
 }
+
+/**
+ * The directive every indexable page states.
+ *
+ * `max-image-preview:large` is a permission rather than a hint: without it a result and a
+ * Discover card may only use a thumbnail of the picture the page declares. `index.html` states
+ * the same line, and `tests/head.spec.ts` pins it.
+ */
+export const INDEXABLE = 'index, follow, max-image-preview:large';
 
 /**
  * Declares one page's head: title, description, canonical, Open Graph, Twitter, JSON-LD.
@@ -153,7 +207,7 @@ export function pageHead(head: PageHead): void
 {
     const reader = useDocumentLocale();
     const locale = (): Locale => head.locale?.() ?? (reader() as Locale);
-    const canonical = `${ SITE_URL }${ head.path }`;
+    const canonical = (): string => pageUrl(locale(), head.path());
     const image = (): HeadImage => head.image?.() ?? SOCIAL_IMAGE;
 
     const meta: HeadMeta[] = [
@@ -164,7 +218,7 @@ export function pageHead(head: PageHead): void
          * being able to tell "deliberately indexable" from "nobody thought about it". The kit
          * replaces the shell's line by key, so a document still carries exactly one.
          */
-        { name: 'robots', content: head.robots ?? 'index, follow' },
+        { name: 'robots', content: () => head.robots?.() ?? INDEXABLE },
 
         { property: 'og:type', content: head.type },
         { property: 'og:title', content: head.title },
@@ -184,7 +238,8 @@ export function pageHead(head: PageHead): void
         // Twitter reads its own alt and ignores og:image:alt, so the same string is said twice.
         { name: 'twitter:image:alt', content: () => image().alt },
         { name: 'twitter:title', content: head.title },
-        { name: 'twitter:description', content: head.description }
+        { name: 'twitter:description', content: head.description },
+        ...X_HANDLE.map((handle) => ({ name: 'twitter:site', content: handle }))
     ];
 
     // Laid out from these numbers BEFORE the image finishes downloading, by Facebook, LinkedIn
@@ -199,10 +254,9 @@ export function pageHead(head: PageHead): void
     }
 
     /*
-     * `og:locale:alternate` is honest here in a way `hreflang` would not be. It says "this
-     * same document can also be read in these languages", which is exactly true - the
-     * switcher is client-side and the url does not change. `hreflang` says "the same content
-     * lives at THIS other url", and there is no other url to name.
+     * The Open Graph half of the language set. The `hreflang` half is the KIT's: under prefix
+     * routing it writes one link per language plus `x-default` into every document, so a set
+     * declared here as well would be a second copy to keep in step.
      */
     for (const tag of head.alternates?.() ?? [])
     {

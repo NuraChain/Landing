@@ -10,6 +10,8 @@ import { resolve } from 'node:path';
 
 import { describe, it, expect } from 'vitest';
 
+import { INDEXABLE } from '../src/lib/head';
+
 // Resolved from the project root rather than from `import.meta.url`, for the same reason
 // prepaint.spec.ts is: under happy-dom that URL is an http:// one and `fileURLToPath` refuses.
 const ROOT = process.cwd();
@@ -57,7 +59,7 @@ describe('the shell head', () =>
     {
         const robots = /<meta\s+name="robots"[^>]*content="([^"]*)"/u.exec(HTML)?.[1];
 
-        expect(robots).toBe('index, follow');
+        expect(robots).toBe(INDEXABLE);
     });
 
     // Exactly one. The server strips this line before splicing a page's own head in, and two

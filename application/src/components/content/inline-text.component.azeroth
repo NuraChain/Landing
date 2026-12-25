@@ -1,3 +1,5 @@
+import { Link } from 'azerothjs';
+
 import type { Inline } from '../../lib/markdown';
 
 /**
@@ -38,10 +40,19 @@ export default component InlineText(props: { nodes: Inline[] })
             <Show when={ node.kind === 'code' }>
                 <code dir="ltr" class="rounded bg-elevated px-1.5 py-0.5 font-mono text-[0.9em] wrap-anywhere">{ node.kind === 'code' ? node.text : '' }</code>
             </Show>
+            { /* An article links another as `/blog/<slug>`, with no language in it, and `Link` is
+                 what puts the reader's own in front. A bare anchor would send every reader and
+                 every crawler through a redirect to the page they were already in the language of. */ }
+            <Show when={ node.kind === 'link' && node.href.startsWith('/') }>
+                <Link
+                    class="text-accent underline underline-offset-2"
+                    to={ node.kind === 'link' ? node.href : '/' }
+                >{ node.kind === 'link' ? node.text : '' }</Link>
+            </Show>
             { /* Every outbound link carries the safe rel - the rule the rest of the site already
                  holds, and a post body is the one place a url arrives from outside the repo.
                  The href itself was vetted by safeHref before it ever reached this tree. */ }
-            <Show when={ node.kind === 'link' }>
+            <Show when={ node.kind === 'link' && !node.href.startsWith('/') }>
                 <a
                     class="text-accent underline underline-offset-2"
                     href={ node.kind === 'link' ? node.href : '#' }

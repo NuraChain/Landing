@@ -1,9 +1,8 @@
-import { App, HttpError, NotFoundError, json, pipeline, rateLimit, requestId, securityHeaders, text, type ErrorObserver, type RequestObserver, type WebHandler } from '@azerothjs/http';
-import { staticFiles } from '@azerothjs/http/node';
+import { App, HttpError, NotFoundError, edge, json, pipeline, rateLimit, redirect, requestId, securityHeaders, text, type EdgeMiddleware, type ErrorObserver, type RequestObserver, type WebHandler } from '@azerothjs/http';
+import { compressResponse, staticFiles } from '@azerothjs/http/node';
 import { feature, manifestOf, register } from '@azerothjs/http/api';
 import { mountPages, type KitOptions } from '@azerothjs/kit';
 import { array } from '@azerothjs/schema';
-import type { LocaleConfig } from 'azerothjs';
 
 import { pageCount, toCards, toDetail } from './blog/present.ts';
 import type { SiteContent } from './content.ts';
@@ -25,20 +24,31 @@ import { PDF_ROUTE, toWhitepaper } from './whitepaper/content.ts';
 /** How many posts a blog index page holds when the caller does not say. */
 const DEFAULT_LIMIT = 10;
 
+/** How many posts an article offers at its foot. */
+const NEXT_COUNT = 3;
+
 /** The language a reader gets when they ask for none - the same default the site falls to. */
 const DEFAULT_LOCALE = 'en';
 
 /**
- * The languages every page is negotiated over.
+ * The languages the site is published in, each under a url of its own.
  *
  * `POST_LOCALES` rather than a second list: the blog already declares the ten the site speaks,
- * and `tests/blog-locales.spec.ts` pins it equal to the application's own `LOCALES`. Given this,
- * the kit decides each request's language - the `locale` cookie a reader's choice writes, then
- * `Accept-Language` in preference order, then English - and stamps `<html lang>` and
- * `<html dir>` on the response before a single byte of JavaScript runs. That is what a crawler
- * reads and what lays a Persian page out right-to-left on its first paint.
+ * and `tests/blog-locales.spec.ts` pins it equal to the application's own `LOCALES`.
+ *
+ * `routing: 'prefix'` is what makes nine of the ten findable. The site used to negotiate every
+ * language behind one address, and Googlebot sends no `Accept-Language` - so it was served
+ * English every time and the other nine were in no index at all. Now `/fa/blog` and `/en/blog`
+ * are two pages, the kit writes the `hreflang` set between them, and a bare `/blog` is a 302 to
+ * the reader's own: the `locale` cookie their choice wrote, then `Accept-Language` in
+ * preference order, then English. The route table, the loaders and every `Link` stay written
+ * without the prefix.
  */
-export const LOCALES: LocaleConfig = { supported: POST_LOCALES, default: DEFAULT_LOCALE };
+export const LOCALES: NonNullable<KitOptions['locales']> = {
+    supported: POST_LOCALES,
+    default: DEFAULT_LOCALE,
+    routing: 'prefix'
+};
 
 /**
  * Everything the api reads: the content, already off disk, and where the price comes from.
@@ -114,7 +124,11 @@ export function createApi(deps: ApiDeps)
                     throw new NotFoundError('No such post.');
                 }
 
-                const detail = toDetail(stored, query.locale ?? DEFAULT_LOCALE);
+                const detail = toDetail(
+                    stored,
+                    query.locale ?? DEFAULT_LOCALE,
+                    store.next(params.slug, NEXT_COUNT)
+                );
 
                 // A post that resolved to no language at all is a 404 rather than a blank page:
                 // there is nothing to render, and saying "not found" is the honest answer.
@@ -245,6 +259,11 @@ export function registerApi(app: App, api: Api, content: SiteContent, options: R
     // trip; this endpoint is what a page without the splice falls back to.
     app.get('/api/_manifest', () => json(manifestOf(api)));
 
+    // The built shell is a file under the client directory, so the asset fallback would answer
+    // this with an empty page titled like the home page, at a 200 - a duplicate waiting to be
+    // indexed. Permanent, because the answer depends on nobody.
+    app.get('/index.html', () => redirect('/', 301));
+
     const siteUrl = (options.siteUrl ?? DEFAULT_SITE_URL).replace(/\/+$/, '');
 
     /*
@@ -357,6 +376,33 @@ export function buildApp(options: AppOptions): App
  */
 export const RATE_LIMIT = { limit: 200, windowMs: 60_000 } as const;
 
+/**
+ * Compresses what is worth compressing, with gzip.
+ *
+ * Nothing in front of this process does it: Traefik passes bodies through as they come, so the
+ * bundle crossed the wire at 442 KB where 127 KB says the same thing.
+ *
+ * GZIP, although every browser would take brotli and the framework prefers it. Its brotli runs
+ * at the library's default quality, 11, which is built for compressing a file once: measured on
+ * the bundle, 1.3 seconds of CPU per request against 10 ms, to save a further 20 KB. The offer
+ * is therefore dropped from what the client sent and the framework negotiates over the rest, so
+ * a refusal (`gzip;q=0`) still means one.
+ */
+const compress = (): EdgeMiddleware => edge((next) => ({
+    handle: async (request) =>
+    {
+        const offered = (request.headers.get('accept-encoding') ?? '')
+            .split(',')
+            .filter((coding) => !/^\s*br\s*(?:;|$)/iu.test(coding))
+            .join(',');
+
+        return compressResponse(
+            new Request(request.url, { headers: { 'accept-encoding': offered } }),
+            await next.handle(request)
+        );
+    }
+}));
+
 export interface HandlerOptions
 {
     /**
@@ -386,6 +432,8 @@ export function createHandler(app: App, options: HandlerOptions = {}): WebHandle
 {
     return pipeline(
         app,
+        // Outermost, so it sees the finished response and nothing after it touches the body.
+        compress(),
         requestId(),
         securityHeaders(),
         rateLimit({ ...RATE_LIMIT, trustProxy: options.trustProxy === true })

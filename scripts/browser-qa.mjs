@@ -28,8 +28,11 @@ const BASE = arg('--url', 'http://127.0.0.1:3000/').replace(/\/+$/, '');
 const ENGINES = ['chromium', 'firefox'];
 const WANTED = arg('--browser', 'all');
 
-/** The five addresses the site publishes, plus the two that must NOT resolve. */
-const PAGES = ['/', '/about', '/blog', '/whitepaper'];
+/**
+ * The addresses the site publishes, in English. Every one exists in nine more languages under
+ * its own prefix, and the bare path redirects - `checkNegotiation` covers both.
+ */
+const PAGES = ['/en', '/en/about', '/en/blog', '/en/whitepaper'];
 
 const findings = [];
 const record = (level, scenario, message) => findings.push({ level, scenario, message });
@@ -182,8 +185,17 @@ async function checkServedDocuments(browser, engine)
             record('error', scenario, 'no canonical link');
         }
 
+        // The set that makes ten languages ten results: one link each, and the address that
+        // chooses between them.
+        const alternates = [...html.matchAll(/<link[^>]*rel="alternate"[^>]*hreflang="([^"]*)"/gu)].map((match) => match[1]);
+
+        if (alternates.length !== 11 || !alternates.includes('x-default') || !alternates.includes('fa'))
+        {
+            record('error', scenario, `hreflang names ${ alternates.length } languages, expected ten and x-default`);
+        }
+
         const robots = metaOf(html, 'robots');
-        const expected = path === '/about' ? 'noindex, follow' : 'index, follow';
+        const expected = path === '/en/about' ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 
         if (robots !== expected)
         {
@@ -192,18 +204,18 @@ async function checkServedDocuments(browser, engine)
     }
 
     // A post, which is the page whose BODY used to be a loading skeleton for a crawler.
-    const index = await servedDocument(browser, '/blog');
-    const slug = /href="\/blog\/([a-z0-9-]+)"/u.exec(index.html)?.[1] ?? null;
+    const index = await servedDocument(browser, '/en/blog');
+    const slug = /href="\/en\/blog\/([a-z0-9-]+)"/u.exec(index.html)?.[1] ?? null;
 
     if (slug === null)
     {
-        record('error', `${ engine } no-js /blog`, 'the served index links no post, so the article check cannot run');
+        record('error', `${ engine } no-js /en/blog`, 'the served index links no post, so the article check cannot run');
 
         return null;
     }
 
-    const post = await servedDocument(browser, `/blog/${ slug }`);
-    const scenario = `${ engine } no-js /blog/${ slug }`;
+    const post = await servedDocument(browser, `/en/blog/${ slug }`);
+    const scenario = `${ engine } no-js /en/blog/${ slug }`;
 
     if (!/<h2[^>]*>/u.test(post.html))
     {
@@ -261,12 +273,20 @@ async function checkNegotiation(browser, engine)
     {
         record('error', `${ engine } negotiate`, `a reader who chose Turkish was served <html${ rootAttrs(chosen.html) }>`);
     }
+
+    // And none of it applies to an address that names its language: a shared link means one thing.
+    const named = await servedDocument(browser, '/fa/blog', { locale: 'en-US', cookie: 'tr' });
+
+    if (!/lang="fa"/u.test(rootAttrs(named.html)))
+    {
+        record('error', `${ engine } negotiate`, `/fa/blog was served <html${ rootAttrs(named.html) }>`);
+    }
 }
 
 /** A url that names nothing must say so, in the status line and not only on the page. */
 async function checkNotFound(browser, engine)
 {
-    for (const path of ['/blog/this-post-does-not-exist', '/nope'])
+    for (const path of ['/en/blog/this-post-does-not-exist', '/fa/nope', '/nope'])
     {
         const { status } = await servedDocument(browser, path);
 
@@ -291,7 +311,7 @@ async function checkNotFound(browser, engine)
  */
 async function checkHydration(browser, engine, slug)
 {
-    const every = slug === null ? PAGES : [...PAGES, `/blog/${ slug }`];
+    const every = slug === null ? PAGES : [...PAGES, `/en/blog/${ slug }`];
 
     for (const theme of ['dark', 'light'])
     {
@@ -311,7 +331,7 @@ async function checkHydration(browser, engine, slug)
         // The dark pass walks the whole site. The light one visits the home page alone: the
         // only markup that differs by theme is the toggle's glyph, checked below, and a second
         // full walk buys nothing for a dozen more page loads.
-        const paths = theme === 'dark' ? every : ['/'];
+        const paths = theme === 'dark' ? every : ['/en'];
 
         for (const path of paths)
         {
@@ -368,7 +388,7 @@ async function checkHydration(browser, engine, slug)
                 record('error', scenario, `refetched on load: ${ refetched.join(', ') }`);
             }
 
-            if (path === '/')
+            if (path === '/en')
             {
                 /*
                  * Counted per class, never as one comma-separated selector: `:visible` binds
@@ -397,10 +417,10 @@ async function checkClientNavigation(context, engine)
 {
     const page = await context.newPage();
 
-    await page.goto(`${ BASE }/blog`, { waitUntil: 'load', timeout: 45000 });
+    await page.goto(`${ BASE }/en/blog`, { waitUntil: 'load', timeout: 45000 });
 
     const indexTitle = await page.title();
-    const first = page.locator('ul a[href^="/blog/"]').first();
+    const first = page.locator('ul a[href^="/en/blog/"]').first();
 
     try
     {

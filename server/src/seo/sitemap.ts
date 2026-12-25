@@ -6,6 +6,8 @@
  * crawled. Reading the store means publishing IS listing, with nothing to remember.
  */
 import type { SiteContent } from '../content.ts';
+import { POST_LOCALES, type PostLocale } from '../schemas.ts';
+import { localizedUrl } from './address.ts';
 
 /**
  * How many rows one store read pulls back while walking the posts.
@@ -19,8 +21,8 @@ const CHUNK = 500;
 /**
  * The static routes worth crawling.
  *
- * `/about` is deliberately absent while it still renders the starter template: `seo/pages.ts`
- * serves it `noindex`, and a sitemap is a request TO index. Listing a url and then telling the
+ * `/about` is deliberately absent while it still renders the starter template: the page
+ * serves itself `noindex`, and a sitemap is a request TO index. Listing a url and then telling the
  * crawler to drop it is a contradiction reported as a sitemap error rather than quietly
  * obeyed. Both come back together the day the page has real copy.
  *
@@ -51,21 +53,24 @@ function xml(value: string): string
 
 interface Entry
 {
-    loc: string;
+    path: string;
+    /** The languages this page is written in; each is an address of its own. */
+    locales: readonly PostLocale[];
     lastmod?: string;
     changefreq: string;
     priority: string;
 }
 
-const entry = (item: Entry): string =>
+/** One `<url>` per language the page is written in. */
+const entry = (item: Entry, siteUrl: string): string[] =>
 {
     const lastmod = item.lastmod === undefined ? '' : `\n        <lastmod>${ xml(item.lastmod) }</lastmod>`;
 
-    return `    <url>
-        <loc>${ xml(item.loc) }</loc>${ lastmod }
+    return item.locales.map((locale) => `    <url>
+        <loc>${ xml(localizedUrl(siteUrl, locale, item.path)) }</loc>${ lastmod }
         <changefreq>${ item.changefreq }</changefreq>
         <priority>${ item.priority }</priority>
-    </url>`;
+    </url>`);
 };
 
 /**
@@ -74,45 +79,50 @@ const entry = (item: Entry): string =>
  * Only PUBLISHED posts: `store.list` cannot reach a draft at all, so
  * there is no arrangement of this function that leaks one to a crawler.
  *
- * No `hreflang` alternates. The site keeps the reader's language in a store rather than in the
- * url, so a post has exactly one address and there is no alternate to name - see the note in
- * routes.ts about what changing that would cost. Ten `xhtml:link` entries all pointing at the
- * same url would be a claim that ten pages exist where one does.
+ * Every language of a page is a url of its own and is listed as one, in the languages the page
+ * is actually WRITTEN in: a fallback is served under `/tr/` with a canonical pointing at the
+ * translation that exists, and a sitemap must not ask for an address its own page disowns.
+ *
+ * No `xhtml:link` alternates. The kit writes the `hreflang` set into every document, the two
+ * places are equivalent to a crawler, and a second copy here is a second thing to be wrong.
  */
 export function buildSitemap(content: SiteContent, siteUrl: string): string
 {
     const { store, whitepaper } = content;
-    const entries: string[] = STATIC.map((route) => entry({
-        loc: `${ siteUrl }${ route.path === '/' ? '/' : route.path }`,
+    const entries: string[] = STATIC.flatMap((route) => entry({
+        path: route.path,
+        locales: POST_LOCALES,
         changefreq: route.frequency,
         priority: route.priority
-    }));
+    }, siteUrl));
 
     // The document of record for the network, second only to the home page. Its `lastmod` is
     // the head's `updatedAt`, so a revision that forgets to bump it goes uncrawled - the same
     // deal every post makes.
-    entries.push(entry({
-        loc: `${ siteUrl }/whitepaper`,
+    entries.push(...entry({
+        path: '/whitepaper',
+        locales: whitepaper.translations.map((row) => row.locale),
         lastmod: whitepaper.updatedAt,
         changefreq: 'monthly',
         priority: '0.9'
-    }));
+    }, siteUrl));
 
     for (let offset = 0; ; offset += CHUNK)
     {
         const { rows, total } = store.list({ limit: CHUNK, offset });
 
-        for (const { post } of rows)
+        for (const { post, translations } of rows)
         {
-            entries.push(entry({
-                loc: `${ siteUrl }/blog/${ post.slug }`,
+            entries.push(...entry({
+                path: `/blog/${ post.slug }`,
+                locales: translations.map((row) => row.locale),
                 // The post's own last edit, in any language: a translation landing IS a change
                 // to what this url serves, and `updatedAt` already moves when one does -
                 // it is declared per article, so a revision that forgets it goes uncrawled.
                 lastmod: post.updatedAt,
                 changefreq: 'monthly',
                 priority: '0.7'
-            }));
+            }, siteUrl));
         }
 
         if (rows.length === 0 || offset + CHUNK >= total)

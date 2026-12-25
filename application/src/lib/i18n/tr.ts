@@ -6,6 +6,14 @@ export const tr: Strings =
 
     brand: 'Nura Chain',
 
+    meta:
+    {
+        homeTitle: 'Nura Chain (NURA) — açık, EVM uyumlu blok zinciri',
+        homeDescription: 'Nura Chain, zincir kimliği 1020 olan açık, merkeziyetsiz ve EVM uyumlu bir blok zinciridir: RPC uç noktası, blok gezgini, NURA tokenomisi ve Nura Wallet.',
+        blogTitle: 'Nura Chain Blog — rehberler ve blok zinciri haberleri',
+        blogDescription: 'Nura Chain, RPC uç noktası, blok gezgini ve akıllı sözleşme rehberleri; ayrıca tarihi ve kaynağı belli rakamlarla, sade dille blok zinciri haberleri.'
+    },
+
     nav:
     {
         tokenomics: 'Tokenomi',
@@ -139,6 +147,7 @@ export const tr: Strings =
         empty: 'Henüz yazı yok',
         emptyHint: 'Duyurular ve sürüm notları burada görünecek.',
         readMore: 'Oku',
+        readNext: 'Sıradaki yazılar',
         published: 'Yayımlandı',
         updated: 'Güncellendi',
         everyTag: 'Tümü',

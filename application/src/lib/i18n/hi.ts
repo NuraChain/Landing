@@ -6,6 +6,14 @@ export const hi: Strings =
 
     brand: 'नूरा चेन',
 
+    meta:
+    {
+        homeTitle: 'Nura Chain (NURA) — ओपन, EVM-संगत ब्लॉकचेन',
+        homeDescription: 'Nura Chain (नूरा चेन) चेन ID 1020 वाली ओपन, विकेंद्रीकृत और EVM-संगत ब्लॉकचेन है: RPC एंडपॉइंट, ब्लॉक एक्सप्लोरर, NURA टोकनॉमिक्स और नूरा वॉलेट।',
+        blogTitle: 'Nura Chain ब्लॉग — गाइड और ब्लॉकचेन ख़बरें, आसान भाषा में',
+        blogDescription: 'Nura Chain, उसके RPC एंडपॉइंट, ब्लॉक एक्सप्लोरर और स्मार्ट कॉन्ट्रैक्ट की गाइड, साथ में तारीख़ और स्रोत वाले आँकड़ों के साथ ब्लॉकचेन ख़बरों की आसान व्याख्या।'
+    },
+
     nav:
     {
         tokenomics: 'टोकनॉमिक्स',
@@ -139,6 +147,7 @@ export const hi: Strings =
         empty: 'अभी कोई पोस्ट नहीं',
         emptyHint: 'घोषणाएँ और रिलीज़ नोट्स यहाँ दिखेंगे।',
         readMore: 'पढ़ें',
+        readNext: 'आगे पढ़ें',
         published: 'प्रकाशित',
         updated: 'अपडेटेड',
         everyTag: 'सभी',

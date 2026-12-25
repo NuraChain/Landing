@@ -336,7 +336,9 @@ describe('locale store: a choice made before the cookie existed', () =>
 
         migrateLegacyChoice();
 
-        expect(document.documentElement.lang).toBe('hi');
+        // The cookie, and NOT the page: the url in front of the reader names a language, and
+        // somebody may have sent it to them. The choice counts from the next bare address.
+        expect(document.documentElement.lang).toBe('en');
         expect(document.cookie).toContain('locale=hi');
         expect(data.get('nura.locale')).toBeUndefined();
     });

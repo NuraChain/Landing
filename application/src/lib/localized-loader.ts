@@ -15,6 +15,10 @@ import { useLocale } from '../stores/locale';
  * page that shows a localized document - rather than in whichever switcher happened to be
  * clicked, which is how the header and the fallback notice would drift apart.
  *
+ * Under per-language urls a switch is a NAVIGATION and the new document arrives with its own
+ * data, so on the live site this watch has nothing to do. It is what keeps the page right where
+ * no url names a language, which is how every component spec mounts it.
+ *
  * The comparison is against what the data ASKED for, not against what came back: a post with
  * no Persian translation answers in English for a Persian reader, and comparing the SERVED
  * language would re-ask on every single render, forever.

@@ -11,14 +11,15 @@
  * posts to keep in step with the first, and it goes stale in the silent direction. Reading the
  * store means publishing IS listing.
  *
- * English only, and deliberately. The file has one address and no negotiation, and a post's
- * address is the same in every language - so each line carries the English head and the note
- * at the top says the other nine are served from that same url.
+ * English only, and deliberately. The file has one address and no negotiation, and the ten
+ * languages of a page differ in one path segment - so each line carries the English head and
+ * the English url, and the note at the top says how to reach the other nine.
  */
 import { resolve } from '../blog/present.ts';
 import type { SiteContent } from '../content.ts';
 import { POST_LOCALES } from '../schemas.ts';
 import { toWhitepaper } from '../whitepaper/content.ts';
+import { localizedUrl } from './address.ts';
 
 /** How many rows one store read pulls back - see the same constant in sitemap.ts. */
 const CHUNK = 500;
@@ -67,9 +68,9 @@ export function buildLlmsTxt(content: SiteContent, siteUrl: string): string
     const lines: string[] = [`# ${ SITE_NAME }`, '', `> ${ SITE_SUMMARY }`, ''];
 
     lines.push(
-        `Every page is published in ${ POST_LOCALES.length } languages (${ POST_LOCALES.join(', ') }) at ONE address. `
-        + 'The language is negotiated per request from the `Accept-Language` header, so the links below '
-        + 'return the same document in whichever of those languages is asked for. Dates are ISO 8601.',
+        `Every page is published in ${ POST_LOCALES.length } languages (${ POST_LOCALES.join(', ') }), each at its own `
+        + 'address: the first path segment names the language. The links below are the English pages; '
+        + 'replace `/en/` with `/fa/`, `/es/` and so on for the same document in another. Dates are ISO 8601.',
         '');
 
     if (paper !== null)
@@ -77,7 +78,7 @@ export function buildLlmsTxt(content: SiteContent, siteUrl: string): string
         lines.push(
             '## Whitepaper',
             '',
-            item(paper.title, `${ siteUrl }/whitepaper`, `${ flat(paper.summary) } Revision ${ whitepaper.revision }, updated ${ whitepaper.updatedAt.slice(0, 10) }.`),
+            item(paper.title, localizedUrl(siteUrl, paper.locale, '/whitepaper'), `${ flat(paper.summary) } Revision ${ whitepaper.revision }, updated ${ whitepaper.updatedAt.slice(0, 10) }.`),
             '');
     }
 
@@ -97,7 +98,7 @@ export function buildLlmsTxt(content: SiteContent, siteUrl: string): string
                 // answers about a moving subject needs to know which one is older.
                 posts.push(item(
                     head.title,
-                    `${ siteUrl }/blog/${ stored.post.slug }`,
+                    localizedUrl(siteUrl, head.locale, `/blog/${ stored.post.slug }`),
                     `${ flat(head.summary) } Published ${ stored.post.publishedAt.slice(0, 10) }.`));
             }
         }

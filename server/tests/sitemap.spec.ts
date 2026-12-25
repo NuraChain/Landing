@@ -11,8 +11,9 @@
 import { describe, it, expect } from 'vitest';
 
 import { BlogContent, type LoadedPost } from '../src/blog/content.ts';
+import { POST_LOCALES } from '../src/schemas.ts';
 import { buildSitemap } from '../src/seo/sitemap.ts';
-import { harness, post, whitepaper } from './support/fixtures.ts';
+import { harness, post, translation, whitepaper } from './support/fixtures.ts';
 
 const SITE = 'https://nurachain.net';
 
@@ -29,14 +30,32 @@ describe('the sitemap', () =>
         const xml = buildSitemap(contentWith(post({ slug: 'live-one' }), post({ slug: 'live-two' })), SITE);
 
         expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-        expect(xml).toContain(`<loc>${ SITE }/</loc>`);
-        expect(xml).toContain(`<loc>${ SITE }/blog</loc>`);
-        // Absent on purpose while pages.ts serves it `noindex`: a sitemap is a request TO
+        expect(xml).toContain(`<loc>${ SITE }/en</loc>`);
+        expect(xml).toContain(`<loc>${ SITE }/en/blog</loc>`);
+        // Absent on purpose while the page serves itself `noindex`: a sitemap is a request TO
         // index, so listing it and then refusing it is a contradiction, not a belt and braces.
-        expect(xml).not.toContain(`<loc>${ SITE }/about</loc>`);
-        expect(xml).toContain(`<loc>${ SITE }/blog/live-one</loc>`);
-        expect(xml).toContain(`<loc>${ SITE }/blog/live-two</loc>`);
+        expect(xml).not.toContain('/about</loc>');
+        expect(xml).toContain(`<loc>${ SITE }/en/blog/live-one</loc>`);
+        expect(xml).toContain(`<loc>${ SITE }/en/blog/live-two</loc>`);
         expect(xml).toContain('</urlset>');
+    });
+
+    it('lists a page once per language it is WRITTEN in, and never the address that redirects', () =>
+    {
+        const xml = buildSitemap(contentWith(post({ slug: 'two' }, [translation('en'), translation('fa')])), SITE);
+
+        for (const locale of POST_LOCALES)
+        {
+            expect(xml).toContain(`<loc>${ SITE }/${ locale }</loc>`);
+            expect(xml).toContain(`<loc>${ SITE }/${ locale }/blog</loc>`);
+        }
+
+        expect(xml).toContain(`<loc>${ SITE }/fa/blog/two</loc>`);
+        // Served as an English fallback with a canonical under /en/, so asking for it to be
+        // indexed would contradict the page itself.
+        expect(xml).not.toContain(`<loc>${ SITE }/tr/blog/two</loc>`);
+        expect(xml).not.toContain(`<loc>${ SITE }/</loc>`);
+        expect(xml).not.toContain(`<loc>${ SITE }/blog/two</loc>`);
     });
 
     it('lists the whitepaper with the lastmod its head declares', () =>
@@ -46,7 +65,7 @@ describe('the sitemap', () =>
         const content = { store: storeWith(), whitepaper: whitepaper({ updatedAt: '2026-10-01T00:00:00.000Z' }) };
         const xml = buildSitemap(content, SITE);
 
-        expect(xml).toContain(`<loc>${ SITE }/whitepaper</loc>`);
+        expect(xml).toContain(`<loc>${ SITE }/en/whitepaper</loc>`);
         expect(xml).toContain('<lastmod>2026-10-01T00:00:00.000Z</lastmod>');
     });
 
@@ -72,8 +91,9 @@ describe('the sitemap', () =>
         // silently stopping at the first read - the failure mode a hard limit produces.
         const xml = buildSitemap(contentWith(...Array.from({ length: 12 }, (_, at) => post({ slug: `post-${ at }` }))), SITE);
 
-        // 12 posts plus the two static routes - `/` and `/blog` - and the whitepaper.
-        expect(xml.match(/<url>/g)).toHaveLength(12 + 3);
+        // 12 posts and the whitepaper, each in the one language the fixture writes them in, and
+        // the two static routes - `/` and `/blog` - in all ten.
+        expect(xml.match(/<url>/g)).toHaveLength(12 + 1 + 2 * POST_LOCALES.length);
     });
 
     it('is served as XML from the app', async () =>

@@ -62,7 +62,13 @@ user, with a health check on `/api/healthz`. Configuration is the environment, p
 * `TRUST_PROXY=true` whenever nginx, Caddy or a tunnel sits in front - otherwise every visitor
   shares the proxy's rate-limit bucket. Leave it off when nothing does, or a client can spoof
   `X-Forwarded-For` past the limiter.
-* `SITE_URL` - canonical tags, Open Graph urls and the sitemap are built from it.
+  It also carries the scheme the `hreflang` links are written with, so behind a proxy it is not
+  optional.
+* `SITE_URL` - the sitemap and `/llms.txt` are built from it. Canonical tags and Open Graph
+  urls come from the constant of the same name in `application/src/lib/content/site.ts`.
+
+Every language has its own address: `/en/blog`, `/fa/blog` and so on. A bare `/blog` redirects a
+reader to theirs, so point monitors at `/api/healthz` or at a prefixed page.
 
 `--env-file server/.env` works too, but the example file sets `TRUST_PROXY=true`, so keep a
 proxy in front, and publish whatever `PORT` it names.

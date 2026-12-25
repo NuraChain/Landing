@@ -37,7 +37,7 @@ describe('llms.txt', () =>
             ])), SITE);
 
         expect(text).toContain('## Blog');
-        expect(text).toContain(`- [A real title](${ SITE }/blog/live-one): What the article says. Published 2026-10-02.`);
+        expect(text).toContain(`- [A real title](${ SITE }/en/blog/live-one): What the article says. Published 2026-10-02.`);
     });
 
     it('lists the whitepaper with its revision', () =>
@@ -50,7 +50,7 @@ describe('llms.txt', () =>
         };
 
         expect(buildLlmsTxt(content, SITE))
-            .toContain(`- [Nura Chain Whitepaper](${ SITE }/whitepaper): A plain-language guide. Revision 2.1, updated 2026-10-01.`);
+            .toContain(`- [Nura Chain Whitepaper](${ SITE }/en/whitepaper): A plain-language guide. Revision 2.1, updated 2026-10-01.`);
     });
 
     it('puts the newest post first', () =>
@@ -81,7 +81,8 @@ describe('llms.txt', () =>
             translation('fa', { title: 'عنوان', summary: 'خلاصه' })
         ])), SITE);
 
-        expect(text).toContain(`- [عنوان](${ SITE }/blog/persian): خلاصه Published`);
+        // Under its own language: the English address of this one is a fallback.
+        expect(text).toContain(`- [عنوان](${ SITE }/fa/blog/persian): خلاصه Published`);
     });
 
     it('keeps one item on one line whatever a head contains', () =>
@@ -92,7 +93,7 @@ describe('llms.txt', () =>
             translation('en', { title: 'Fees [explained]', summary: 'Two\nlines.' })
         ])), SITE);
 
-        expect(text).toContain(`- [Fees (explained)](${ SITE }/blog/awkward): Two lines. Published`);
+        expect(text).toContain(`- [Fees (explained)](${ SITE }/en/blog/awkward): Two lines. Published`);
     });
 
     it('is served as plain text from the app', async () =>

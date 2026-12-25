@@ -6,6 +6,14 @@ export const zh: Strings =
 
     brand: 'Nura Chain',
 
+    meta:
+    {
+        homeTitle: 'Nura Chain (NURA) — 开放、兼容 EVM 的区块链',
+        homeDescription: 'Nura Chain 是一条开放、去中心化、兼容 EVM 的区块链，链 ID 为 1020。在这里查看 RPC 节点、区块浏览器和 NURA 代币经济，并下载自主保管的 Nura 钱包。',
+        blogTitle: 'Nura Chain 博客 — 使用指南与区块链新闻解读',
+        blogDescription: 'Nura Chain 使用指南：RPC 节点、区块浏览器与智能合约；并以通俗语言解读区块链新闻，所有数字都注明日期和来源。'
+    },
+
     nav:
     {
         tokenomics: '代币经济',
@@ -139,6 +147,7 @@ export const zh: Strings =
         empty: '暂无文章',
         emptyHint: '公告和版本说明将显示在这里。',
         readMore: '阅读',
+        readNext: '接着阅读',
         published: '发布于',
         updated: '更新于',
         everyTag: '全部',

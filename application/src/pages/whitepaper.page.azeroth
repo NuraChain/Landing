@@ -3,8 +3,8 @@ import { useDateFormat } from 'azerothjs';
 import { Download } from 'lucide';
 
 import type { WhitepaperDetail } from '../api';
-import { NETWORK_NAME, SITE_URL } from '../lib/content/site';
-import { breadcrumbs, organization, pageHead } from '../lib/head';
+import { SITE_URL } from '../lib/content/site';
+import { breadcrumbs, organization, pageHead, pageUrl, siteTitle, SOCIAL_IMAGE } from '../lib/head';
 import { useLocalizedLoader } from '../lib/localized-loader';
 import { directionOf, useLocale } from '../stores/locale';
 
@@ -53,9 +53,9 @@ export default component Whitepaper()
      * crawler that indexes PDFs knows which page the file belongs to.
      */
     pageHead({
-        title: () => `${ paper?.title ?? t().nav.whitepaper } — ${ NETWORK_NAME }`,
+        title: () => siteTitle(paper?.title ?? t().nav.whitepaper),
         description: () => paper?.summary ?? t().whitepaper.downloadHint,
-        path: '/whitepaper',
+        path: () => '/whitepaper',
         type: 'article',
         locale: () => paper?.locale ?? locale(),
         alternates: () => paper?.available ?? [],
@@ -69,7 +69,7 @@ export default component Whitepaper()
                 return [];
             }
 
-            const canonical = `${ SITE_URL }/whitepaper`;
+            const canonical = pageUrl(paper.locale, '/whitepaper');
 
             return [
                 {
@@ -78,11 +78,11 @@ export default component Whitepaper()
                     headline: paper.title,
                     description: paper.summary,
                     inLanguage: paper.locale,
-                    availableLanguage: paper.available,
                     version: paper.revision,
                     datePublished: paper.publishedAt,
                     dateModified: paper.updatedAt,
                     url: canonical,
+                    image: [SOCIAL_IMAGE.url],
                     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
                     encoding: {
                         '@type': 'MediaObject',
@@ -93,7 +93,7 @@ export default component Whitepaper()
                     publisher: organization()
                 },
                 breadcrumbs([
-                    { name: 'Home', url: `${ SITE_URL }/` },
+                    { name: t().brand, url: pageUrl(paper.locale, '/') },
                     { name: paper.title, url: canonical }
                 ])
             ];
@@ -136,7 +136,7 @@ export default component Whitepaper()
                          mirrored line, so each carries its own isolate on an INNER element. */ }
                     <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-xs uppercase tracking-[0.12em] text-faint">
                         <span>{ t().whitepaper.revision } <bdi dir="ltr" class="font-mono">{ paper!.revision }</bdi></span>
-                        <span>{ t().blog.updated } <bdi dir="ltr" class="font-mono">{ day(paper!.updatedAt) }</bdi></span>
+                        <span>{ t().blog.updated } <bdi class="font-mono">{ day(paper!.updatedAt) }</bdi></span>
                     </p>
 
                     <p class="max-w-lg text-muted" lang={ paper!.locale } dir={ directionOf(paper!.locale) }>{ paper!.summary }</p>
@@ -184,7 +184,7 @@ export default component Whitepaper()
                     <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-xs uppercase tracking-[0.12em] text-faint">
                         <span>PDF</span>
                         <span>{ t().whitepaper.revision } <bdi dir="ltr" class="font-mono">{ paper!.revision }</bdi></span>
-                        <bdi dir="ltr" class="font-mono">{ day(paper!.updatedAt) }</bdi>
+                        <bdi class="font-mono">{ day(paper!.updatedAt) }</bdi>
                     </p>
                     <div>
                         <Button href={ paper!.pdf } download={ fileName(paper!.pdf) } size="lg" shape="square">

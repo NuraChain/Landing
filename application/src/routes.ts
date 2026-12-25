@@ -18,7 +18,7 @@ import Whitepaper from './pages/whitepaper.page.azeroth';
  * Every page renders on the SERVER, and the ones with content declare a loader.
  *
  * Both halves of that are recent and they belong together. The kit hands a `'server'` route a
- * real `Request`, so the language is negotiated per reader and stamped on the document before
+ * real `Request`, so the language its url names is stamped on the document before
  * a byte leaves - and it runs the route's loader before the render, so the markup a crawler
  * and a no-JavaScript reader receive is the actual article rather than a loading skeleton.
  * The loader's result rides the handoff into the page, so the hydrating browser draws it
@@ -30,10 +30,11 @@ import Whitepaper from './pages/whitepaper.page.azeroth';
  * server all the same, for their heads and for their copy - which is translated, and was being
  * served in English to every reader.
  *
- * One address per post, still. The whole site negotiates one url per page rather than giving
- * each language its own (`/fa/blog/...`), so there is no second url for `hreflang` to name;
- * `seo/sitemap.ts` says the same. Prefix routing is a change to every address the site has
- * ever shared, which is a decision to take on purpose rather than to inherit from a blog.
+ * The paths below carry no language and the served urls do: `/blog` is mounted at `/en/blog`,
+ * `/fa/blog` and eight more, and the bare path redirects a reader to their own. The kit strips
+ * the prefix before anything here sees the path (`LOCALES` in `server/src/app.ts`), so a route,
+ * a `Link` and a `navigate` are all written without it - and writing one BY HAND would put it
+ * there twice.
  */
 export const routes: PageRoute[] = [
     { path: '/', component: Home, render: 'server' },

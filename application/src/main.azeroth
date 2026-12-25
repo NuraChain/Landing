@@ -23,7 +23,6 @@ bootClient(App);
 // document-level concerns. Guarded internally (reduced motion, no ResizeObserver).
 initSmoothScroll();
 
-// AFTER the app is up, never during: a reader who chose a language before the server could
-// see that choice has it in localStorage, and this replays it into the cookie once. Switching
-// mid-mount would fight the language the server already rendered.
+// A reader who chose a language before the server could see that choice has it in localStorage,
+// and this moves it into the cookie once. It never switches the page being read.
 migrateLegacyChoice();

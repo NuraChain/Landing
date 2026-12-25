@@ -63,8 +63,13 @@ const servedFields = {
 export const postCard = object({ ...servedFields });
 export type PostCard = Infer<typeof postCard>;
 
-/** One post, read in full. */
-export const postDetail = object({ ...servedFields, body: string() });
+/**
+ * One post, read in full, and the three to read after it.
+ *
+ * `next` is cards rather than slugs, so the links under an article carry real titles in the
+ * served document: that is the anchor text a crawler reads and it costs the page no request.
+ */
+export const postDetail = object({ ...servedFields, body: string(), next: array(postCard) });
 export type PostDetail = Infer<typeof postDetail>;
 
 /** A page of cards. `total` is the count BEFORE paging, so a pager can be drawn. */

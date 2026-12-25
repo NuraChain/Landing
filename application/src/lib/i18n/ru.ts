@@ -6,6 +6,14 @@ export const ru: Strings =
 
     brand: 'Nura Chain',
 
+    meta:
+    {
+        homeTitle: 'Nura Chain (NURA) — открытый EVM-совместимый блокчейн',
+        homeDescription: 'Nura Chain — открытый децентрализованный EVM-блокчейн с chain ID 1020: RPC-эндпоинт, обозреватель блоков, токеномика NURA и кошелёк Nura Wallet.',
+        blogTitle: 'Блог Nura Chain — руководства и новости блокчейна',
+        blogDescription: 'Руководства по Nura Chain: RPC-эндпоинт, обозреватель блоков и смарт-контракты, а также новости блокчейна простым языком, с датами и источниками цифр.'
+    },
+
     nav:
     {
         tokenomics: 'Токеномика',
@@ -139,6 +147,7 @@ export const ru: Strings =
         empty: 'Пока нет записей',
         emptyHint: 'Здесь появятся объявления и заметки о выпусках.',
         readMore: 'Читать',
+        readNext: 'Читайте дальше',
         published: 'Опубликовано',
         updated: 'Обновлено',
         everyTag: 'Все',

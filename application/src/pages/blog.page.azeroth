@@ -1,9 +1,7 @@
 import { Link, useDateFormat, useNumberFormat, useQuery, type NavigateTarget } from 'azerothjs';
 
 import { blogQuery } from '../lib/blog-query';
-import { BLOG_DESCRIPTION, BLOG_TITLE } from '../lib/content/page-copy';
-import { SITE_URL } from '../lib/content/site';
-import { breadcrumbs, organization, pageHead } from '../lib/head';
+import { breadcrumbs, INDEXABLE, organization, pageHead, pageUrl } from '../lib/head';
 import type { BlogIndex } from '../lib/loaders';
 import { useLocalizedLoader } from '../lib/localized-loader';
 import { directionOf, useLocale } from '../stores/locale';
@@ -42,38 +40,10 @@ const COUNT_OFF = 'text-faint';
  */
 export default component Blog()
 {
-    const { t } = useLocale();
+    const { t, locale } = useLocale();
     const query = useQuery();
 
     const index = useLocalizedLoader<BlogIndex>();
-
-    /*
-     * One canonical for every filter and page.
-     *
-     * `?tag=` and `?page=` narrow a LIST; they do not make a different document, and pointing
-     * each variant at itself would put a dozen near-identical pages in the index competing
-     * with each other. The pager's own links stay crawlable, which is how page two is reached.
-     */
-    pageHead({
-        title: () => BLOG_TITLE,
-        description: () => BLOG_DESCRIPTION,
-        path: '/blog',
-        type: 'website',
-        jsonLd: () => [
-            {
-                '@context': 'https://schema.org',
-                '@type': 'Blog',
-                name: BLOG_TITLE,
-                description: BLOG_DESCRIPTION,
-                url: `${ SITE_URL }/blog`,
-                publisher: organization()
-            },
-            breadcrumbs([
-                { name: 'Home', url: `${ SITE_URL }/` },
-                { name: 'Blog', url: `${ SITE_URL }/blog` }
-            ])
-        ]
-    });
 
     derived posts = index.data()?.rows ?? null;
     derived tags = index.data()?.tags ?? [];
@@ -124,6 +94,44 @@ export default component Blog()
     /** Dates go through Intl in the reader's locale - no hand formatting, years included. */
     const date = useDateFormat();
     const day = (iso: string | null): string => (iso === null ? '' : date(iso, { dateStyle: 'medium' }));
+
+    /*
+     * A canonical per PAGE of the list, and none per filter.
+     *
+     * `?tag=` narrows the list and repeats what is already on it, so every filtered view names
+     * the plain index. `?page=` does not repeat anything: page two holds ten articles page one
+     * does not, and naming page one as its canonical tells a crawler to throw it - and the only
+     * list that links those ten - away. Google asks for exactly this: a canonical of its own per
+     * page, never the first page's.
+     *
+     * A page past the end is a list of nothing at a 200, so it asks not to be indexed.
+     */
+    const titled = (): string => (tag() === null && page() > 1
+        ? `${ t().meta.blogTitle } (${ count(page()) })`
+        : t().meta.blogTitle);
+
+    pageHead({
+        title: titled,
+        description: () => t().meta.blogDescription,
+        path: () => (tag() === null && page() > 1 ? `/blog?page=${ page() }` : '/blog'),
+        type: 'website',
+        robots: () => (index.data()?.rows.length === 0 ? 'noindex, follow' : INDEXABLE),
+        jsonLd: () => [
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Blog',
+                name: t().meta.blogTitle,
+                description: t().meta.blogDescription,
+                inLanguage: locale(),
+                url: pageUrl(locale(), '/blog'),
+                publisher: organization()
+            },
+            breadcrumbs([
+                { name: t().brand, url: pageUrl(locale(), '/') },
+                { name: t().blog.title, url: pageUrl(locale(), '/blog') }
+            ])
+        ]
+    });
 
     { /* `max-w-4xl` and `py-16 sm:py-20`: the same measure and the same rhythm every landing
          section uses, so the page keeps one left edge as a reader moves between them. */ }
@@ -226,10 +234,12 @@ export default component Blog()
                                 <span class="font-display text-lg font-bold tracking-tight text-ink">
                                     <bdi lang={ post.locale } dir={ directionOf(post.locale) }>{ post.title }</bdi>
                                 </span>
-                                { /* The date is a Latin numeric run inside a possibly mirrored
-                                     line, so it carries its own isolate - `bdi` on the inner
-                                     element, never on the block that holds the alignment. */ }
-                                <bdi dir="ltr" class="font-mono text-xs text-faint">{ day(post.publishedAt) }</bdi>
+                                { /* Isolated, and NOT pinned `ltr`: `Intl` writes this date in the
+                                     reader's language, so in Persian it is Persian words and
+                                     digits, and a left-to-right pin shuffled "۱۹ آذر ۱۴۰۵" into
+                                     month, year, day. A bare `bdi` takes its direction from the
+                                     text it holds. */ }
+                                <bdi class="font-mono text-xs text-faint">{ day(post.publishedAt) }</bdi>
                             </span>
 
                             <Show when={ post.summary !== '' }>

@@ -173,6 +173,16 @@ const handler = createHandler(app, { trustProxy: config.trustProxy });
 
 const served = await serve(handler, {
     port: config.port,
+    /*
+     * The scheme the READER used, from the proxy that terminated TLS.
+     *
+     * The kit builds each page's `hreflang` links from the request's own origin, and to this
+     * process every request is plain http - so behind Traefik the set would name
+     * `http://nurachain.net/fa` beside a canonical on https, and a crawler ignores a set that
+     * names addresses that redirect. The scheme alone: the host is read off `Host`, which the
+     * proxy passes through and nobody has to be believed about.
+     */
+    trustProxy: { proto: config.trustProxy },
     // Vite's own middleware, ahead of the kernel: it sees only its own urls and the files under
     // the application root. Undefined in production, where there is no session.
     before: session?.before,

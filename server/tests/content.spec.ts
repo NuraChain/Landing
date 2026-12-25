@@ -102,6 +102,75 @@ describe('the index', () =>
     });
 });
 
+describe('what to read next', () =>
+{
+    const at = (day: number): string => `2026-05-${ String(day).padStart(2, '0') }T00:00:00.000Z`;
+    const slugs = (store: BlogContent, slug: string): string[] => store.next(slug, 3).map((row) => row.post.slug);
+
+    it('prefers the tag the fewest posts share', () =>
+    {
+        // Three posts carry `guides` and two carry `hokm`, so the second hokm post is the
+        // closer one although two others are nearer in time.
+        const store = new BlogContent([
+            post({ slug: 'hokm-old', tags: ['guides', 'hokm'], publishedAt: at(1) }),
+            post({ slug: 'far', tags: ['news'], publishedAt: at(2) }),
+            post({ slug: 'guide', tags: ['guides'], publishedAt: at(8) }),
+            post({ slug: 'neighbour', tags: ['news'], publishedAt: at(9) }),
+            post({ slug: 'hokm-new', tags: ['guides', 'hokm'], publishedAt: at(10) })
+        ]);
+
+        expect(slugs(store, 'hokm-new')).toEqual(['hokm-old', 'guide', 'neighbour']);
+    });
+
+    it('links every published article from another one, and none from itself', () =>
+    {
+        // The property the older-neighbour slot exists for, over the repository's own cluster:
+        // before it, half of these were linked from a numbered index page and nowhere else.
+        const store = new BlogContent(loadArticles());
+        const { rows } = store.list({ limit: 1000, offset: 0 });
+        const linked = new Set(rows.flatMap(({ post: row }) => slugs(store, row.slug)));
+
+        for (const { post: row } of rows)
+        {
+            expect(linked.has(row.slug), row.slug).toBe(true);
+            expect(slugs(store, row.slug), row.slug).not.toContain(row.slug);
+            expect(new Set(slugs(store, row.slug)).size, row.slug).toBe(3);
+        }
+    });
+
+    it('offers nothing where there is nothing else, and never a draft', () =>
+    {
+        expect(new BlogContent([post({ slug: 'only' })]).next('only', 3)).toEqual([]);
+        expect(new BlogContent([post({ slug: 'only' })]).next('never-written', 3)).toEqual([]);
+
+        const store = new BlogContent([post({ slug: 'a' }), post({ slug: 'b' }), post({ slug: 'secret', status: 'draft' })]);
+
+        expect(slugs(store, 'a')).toEqual(['b']);
+    });
+});
+
+describe('the links inside an article', () =>
+{
+    it('all lead to an article this blog publishes', () =>
+    {
+        // A cluster links itself together, and an article that is still being written is the one
+        // its siblings link first.
+        const loaded = loadArticles();
+        const known = new Set(loaded.map((entry) => entry.post.slug));
+
+        for (const { post: row, translations } of loaded)
+        {
+            for (const { locale, body } of translations)
+            {
+                for (const [, slug] of body.matchAll(/\]\(\/blog\/([^)#?]+)/gu))
+                {
+                    expect(known.has(slug!), `${ row.slug }/${ locale }.md links /blog/${ slug }`).toBe(true);
+                }
+            }
+        }
+    });
+});
+
 describe('rendering an article body', () =>
 {
     it('levels headings against the document own shallowest, not against h1', () =>

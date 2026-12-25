@@ -202,6 +202,47 @@ export class BlogContent
         return this.#published.find((entry) => entry.post.slug === slug) ?? null;
     }
 
+    /**
+     * What to offer a reader who finished this post: the closest by subject, then the one
+     * published just before it.
+     *
+     * A shared tag counts for more the rarer it is. `guides` is on half the blog and says
+     * nothing about a pair of posts; `hokm` on two of them says everything. Ties go to the
+     * nearest in time, so a news item offers its own week rather than the newest thing on the
+     * site.
+     *
+     * The older neighbour is there for the ARCHIVE, not for the subject. Before this, half the
+     * articles were linked from one numbered page of the index and nowhere else; one slot that
+     * walks backwards gives every article a link from another by construction, whatever its tags.
+     */
+    public next(slug: string, limit: number): LoadedPost[]
+    {
+        const all = this.#published;
+        const at = all.findIndex((entry) => entry.post.slug === slug);
+        const current = all[at];
+
+        if (current === undefined || all.length < 2 || limit < 1)
+        {
+            return [];
+        }
+
+        const uses = new Map(this.tags().map((row) => [row.tag, row.count]));
+        const shared = (entry: LoadedPost): number => entry.post.tags
+            .filter((tag) => current.post.tags.includes(tag))
+            .reduce((sum, tag) => sum + 1 / (uses.get(tag) ?? 1), 0);
+
+        // Wraps, so the oldest post offers the newest rather than one link fewer.
+        const older = all[(at + 1) % all.length]!;
+        const closest = all
+            .map((entry, index) => ({ entry, score: shared(entry), distance: Math.abs(index - at) }))
+            .filter(({ entry }) => entry !== current && entry !== older)
+            .sort((left, right) => right.score - left.score || left.distance - right.distance)
+            .slice(0, limit - 1)
+            .map(({ entry }) => entry);
+
+        return [...closest, older];
+    }
+
     /** Every tag in use, most used first, then alphabetically so the order is stable. */
     public tags(): Array<{ tag: string; count: number }>
     {

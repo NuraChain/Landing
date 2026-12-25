@@ -91,7 +91,11 @@ export function toCard(stored: LoadedPost, wanted: PostLocale): PostCard | null
     return served(stored.post, chosen, inSiteOrder(stored.translations.map((row) => row.locale)), wanted);
 }
 
-export function toDetail(stored: LoadedPost, wanted: PostLocale): PostDetail | null
+/**
+ * One post in full. `next` is what the store offers after it, already chosen, and each card is
+ * resolved for the same reader by the same policy.
+ */
+export function toDetail(stored: LoadedPost, wanted: PostLocale, next: LoadedPost[] = []): PostDetail | null
 {
     const chosen = resolve(stored, wanted);
 
@@ -102,7 +106,8 @@ export function toDetail(stored: LoadedPost, wanted: PostLocale): PostDetail | n
 
     return {
         ...served(stored.post, chosen, inSiteOrder(stored.translations.map((row) => row.locale)), wanted),
-        body: chosen.body
+        body: chosen.body,
+        next: toCards(next, wanted)
     };
 }
 

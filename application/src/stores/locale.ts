@@ -28,7 +28,7 @@ const TABLE: Record<Locale, Strings> = { en, fa, ar, es, pt, hi, zh, ru, fr, tr 
 /** The key a reader's choice used to live under, before the server could read it. See {@link migrateLegacyChoice}. */
 const LEGACY_KEY = 'nura.locale';
 
-const isLocale = (value: unknown): value is Locale =>
+export const isLocale = (value: unknown): value is Locale =>
     typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
 /**
@@ -50,15 +50,16 @@ export const nativeName = (locale: Locale): string => TABLE[locale].languageName
 /**
  * The reader's language, as the FRAMEWORK holds it.
  *
- * There is no detection here any more, and that is the point. The server negotiates every
- * request - the reader's `locale` cookie first, then `Accept-Language` in preference order,
- * then English - and stamps the answer on `<html lang>` and `<html dir>` before the first
- * byte leaves. This store reads that stamp, so the hydrating page agrees with the served
- * markup by construction rather than by correcting it a frame later, and a crawler or a
- * reader with no JavaScript gets a correctly labelled, correctly mirrored document.
+ * There is no detection here any more, and that is the point. The URL names the language -
+ * `/fa/blog` is Persian for everyone who opens it - and the server stamps it on `<html lang>`
+ * and `<html dir>` before the first byte leaves. An address with no language in it is
+ * redirected to one: the reader's `locale` cookie first, then `Accept-Language` in preference
+ * order, then English. This store reads that stamp, so the hydrating page agrees with the
+ * served markup by construction rather than by correcting it a frame later, and a crawler or
+ * a reader with no JavaScript gets a correctly labelled, correctly mirrored document.
  *
- * `choose` writes the cookie the NEXT request is negotiated from, which is what makes a
- * language switch survive a reload as a server render rather than as a repair.
+ * `choose` writes the cookie the next bare address is redirected by, and then GOES to the same
+ * page in the language chosen, because that is a different url now.
  */
 export const useLocale = createStore(() =>
 {
@@ -88,11 +89,13 @@ export const useLocale = createStore(() =>
  *
  * Readers who picked a language under the old store have it in `localStorage`, where no
  * server can see it - so on their next visit the page would arrive in whatever their browser
- * asks for and silently forget what they chose. This reads that key one last time, replays it
- * through `setLocale` (which writes the cookie), and removes it.
+ * asks for and silently forget what they chose. This reads that key one last time, writes it
+ * where the server looks, and removes it.
  *
- * Called from `main.azeroth` AFTER the app boots, never during it: switching mid-mount would
- * fight the markup the server just sent.
+ * The COOKIE and nothing else. The url in front of the reader already names a language, and it
+ * may be one somebody sent them: `setLocale` would navigate away from the page they opened. The
+ * choice counts from the next address that names no language, which is the only kind the server
+ * still has to decide.
  */
 export function migrateLegacyChoice(): void
 {
@@ -107,9 +110,10 @@ export function migrateLegacyChoice(): void
 
         localStorage.removeItem(LEGACY_KEY);
 
-        if (isLocale(saved) && saved !== useLocale().locale())
+        if (isLocale(saved))
         {
-            setLocale(saved);
+            // The name, the path and the lifetime `setLocale` writes with.
+            document.cookie = `locale=${ saved }; path=/; max-age=31536000; samesite=lax`;
         }
     }
     catch

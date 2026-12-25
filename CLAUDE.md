@@ -70,7 +70,7 @@ deploy-env.ts  two lines `npm start` imports first: NODE_ENV defaults to product
 blog/content.ts the blog, read off disk at boot - loadArticles + an in-memory index
 blog/present.ts the fallback policy - which translation a given reader is served
 market/price.ts the ONE outbound call this half makes - see below
-seo/           article.ts (the whitepaper PDF's body), sitemap.ts, llms.ts (/llms.txt),
+seo/           article.ts (the whitepaper PDF's body), sitemap.ts, llms.ts (/llms.txt), address.ts,
                meta.ts (attr, directionOf)
 main.ts        config, connections, the listening process
 ```
@@ -109,6 +109,15 @@ than `/api`, so a cold page load spends a dozen of the budget on its own assets 
 `/assets` is served immutable and why the pipeline is exported rather than inlined in
 `main.ts`: `tests/edge-pipeline.spec.ts` drives the composed handler, and every other spec
 drives `app.handle`, where these edges do not exist.
+
+The same flag hands `serve` the proxy's `X-Forwarded-Proto`, because the kit builds each page's
+`hreflang` links from the request's own origin: without it they name `http://` beside a canonical
+on `https://`, and a crawler ignores the set.
+
+**The pipeline compresses, with GZIP, on purpose.** Nothing in front of the process does. The
+framework's `compressResponse` prefers brotli and runs it at quality 11 - 1.3 seconds of CPU per
+request for the bundle, against 10 ms for gzip, to save 20 KB of 442 - so `compress()` in
+`app.ts` drops `br` from the offer before handing it over. `tests/edge-pipeline.spec.ts` pins it.
 
 **`registerApi` is the one list of routes that are not pages** - the api, its manifest, the
 sitemap, `/llms.txt`, the PDFs. The dev session registers it on the App it serves and `buildApp` on the
@@ -210,10 +219,13 @@ framework rather than around it:
   reader's tab kept the title of whichever page they landed on first.
 - **The head and the body resolve through the same loader**, so a page cannot describe one
   article and print another.
-- Served in the READER's language, negotiated per request; the article itself is whichever
-  translation the fallback policy picked, and carries its own `lang`/`dir`. One address per
-  post, no hreflang - ten indexable addresses would want the locale in the path; see the
-  comment in `routes.ts`.
+- Served in the language the URL names - see "One address per language" below; the article
+  itself is whichever translation the fallback policy picked, and carries its own `lang`/`dir`.
+- **An article ends on three others**, chosen by `BlogContent.next`: the two that share its
+  rarest tags, then the one published just before it. The last slot is for the archive rather
+  than the subject - it is what guarantees every article is linked from another one, and
+  `tests/content.spec.ts` asserts that over the repository's own cluster. The same spec fails
+  on a `](/blog/...)` link to an article that is not in `index.ts`.
 - A slug that resolves to nothing throws `notFound()` from the loader, which the kit answers as
   a real 404 - never a soft one, and decided by the same lookup that fetches the post.
 - `seo/article.ts` still exists and is NOT part of this path: it renders the markdown for
@@ -253,6 +265,30 @@ The same spec pins that every translation keeps the English outline, has no code
 carries the same links in the same order, so a translator working in one file cannot lose a
 section.
 
+## One address per language
+
+`/en/blog/x`, `/fa/blog/x` and eight more are separate pages, and a bare `/blog/x` is a 302 to
+the reader's own. It is one option, `routing: 'prefix'` on `LOCALES` in `server/src/app.ts`, and
+the reason is that Googlebot sends no `Accept-Language`: with every language negotiated behind
+one address it was served English every time, and nine languages were in no index.
+
+- **Nothing in the app writes the prefix.** Routes, `Link`, `navigate` and `useRoute` all speak
+  `/blog/x`; the kit strips the prefix on the way in and the router adds it on the way out. An
+  article's markdown links `/blog/x` too, and `InlineText` renders it through `Link`. A plain
+  `<a href="/...">` to a page is therefore a defect: it works, through a redirect, and
+  `tests/ssr.spec.ts` fails on one.
+- **The kit writes the `hreflang` set**, reciprocal, with `x-default` on the bare address. Do not
+  declare one in `pageHead` and do not add `xhtml:link` to the sitemap; both would be second
+  copies.
+- **Two functions write an absolute address**, `pageUrl` in `lib/head.ts` and `localizedUrl` in
+  `server/src/seo/address.ts`, one per half, pinned equal by `tests/page-head.spec.ts`. The
+  canonical names the language the document is WRITTEN in, so an English fallback under `/tr/`
+  points at `/en/`; the sitemap lists only the languages a document has.
+- **Choosing a language is a navigation** to the same page under the other prefix. The `locale`
+  cookie it writes decides bare addresses only.
+- The PDFs, `/sitemap.xml`, `/llms.txt`, `/api` and everything in `public/` have no language and
+  no prefix.
+
 ## The head, and the social card
 
 `index.html` carries the head every path starts from - title, description, `robots`, the
@@ -276,6 +312,14 @@ nothing for a reader clicking between pages.
   returns `''` is still a declaration and writes an empty `<title>`; only `undefined` falls
   back to the shell's. So a page whose document is still loading titles itself with its
   not-found or section string, never a bare suffix.
+- **Titles and descriptions are translated.** The home page and the blog take theirs from `meta`
+  in the string tables, a post and the whitepaper from the document. `index.html` states the
+  English home strings, and `tests/page-head.spec.ts` pins the two equal and holds every title
+  to 60 characters and every description to 160. `siteTitle` adds " — Nura Chain" only where it
+  fits and is not already said.
+- **Each page of the blog index is its own canonical** (`/en/blog?page=2`), never page one's: a
+  crawler told that page two is page one drops it, and the articles only it lists. A `?tag=`
+  view does repeat the index, so it names the index.
 - **Match served markup on attributes, never on a literal tag.** Everything the head runtime
   writes carries `data-azeroth-head`, and the title carries `data-azeroth-title-base` holding
   the shell's original text for the client's restore. A check written as `<title>` finds
@@ -396,12 +440,12 @@ page has one left edge as you scroll.
 Two RTL locales ship: `fa` and `ar`.
 
 - **One authority for direction, and it is the SERVER.** `mountPages` is given the ten
-  languages (`LOCALES` in `server/src/app.ts`, which is `POST_LOCALES`) and negotiates every
-  request - the reader's `locale` cookie, then `Accept-Language` in preference order, then
-  English - then stamps `lang` and `dir` on the `<html>` of the response. So the document
+  languages (`LOCALES` in `server/src/app.ts`, which is `POST_LOCALES`). The url names one, or
+  is redirected to one - by the reader's `locale` cookie, then `Accept-Language` in preference
+  order, then English - and the kit stamps `lang` and `dir` on the `<html>` of the response. So the document
   arrives correctly labelled and correctly mirrored with no script at all, which is what a
   crawler and a reader with JavaScript off get. `src/stores/locale.ts` READS that stamp
-  (`useLocale` from `azerothjs`) and writes the cookie on a switch (`setLocale`); it detects
+  (`useLocale` from `azerothjs`), and a switch writes the cookie and navigates (`setLocale`); it detects
   nothing and stamps nothing. The pre-paint script settles the THEME only, and
   `tests/prepaint.spec.ts` asserts it never touches `lang` or `dir`. `tests/blog-locales.spec.ts`
   still pins the application's `LOCALES` equal to the server's `POST_LOCALES`.
@@ -420,7 +464,9 @@ Two RTL locales ship: `fa` and `ar`.
   version strings — with `<bdi dir="ltr">`. Put the pin on an **inner** element,
   never on the block carrying `text-start`: `start` resolves against the
   element's own direction, so an `ltr` block inside an RTL row aligns to the
-  opposite edge from its label.
+  opposite edge from its label. **A formatted date is not such a run**: `Intl` writes
+  it in the reader's words, so it takes a bare `<bdi>` - pinned, "۱۹ آذر ۱۴۰۵" read
+  month, year, day on every article.
 - **Every number and date goes through the framework's bound formatters** -
   `useNumberFormat()` and `useDateFormat()` from `azerothjs`, called once during setup and
   used as plain functions. They follow the locale signal, so a language switch reformats a
@@ -592,7 +638,7 @@ npm run test:i18n          # string tables, direction, pre-paint script (theme)
 
 **`tests/ssr.spec.ts` is the one spec that runs the SERVER**, in a node environment, over the
 real `buildApp` and the real renderer with the shell handed in as text. It is where the page
-contract lives: the article in the served document, the reader's negotiated language on it, a
+contract lives: the article in the served document, the language its url names on it, a
 real 404 for a slug nobody published, and exactly one title, description and robots directive
 per page. Nothing else can see any of that - every other spec runs under happy-dom against
 components, where `window` exists and there is no status line.

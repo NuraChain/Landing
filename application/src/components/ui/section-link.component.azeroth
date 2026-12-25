@@ -1,4 +1,4 @@
-import { useNavigate, useRoute, type Child } from 'azerothjs';
+import { Link, useNavigate, useRoute, type Child } from 'azerothjs';
 
 import { scrollToSection } from '../../lib/smooth-scroll';
 
@@ -17,8 +17,9 @@ import { scrollToSection } from '../../lib/smooth-scroll';
  * `/#chain` at home would be worse still - a cross-document navigation for a few hundred
  * pixels of scrolling, reloading the page it is already showing.
  *
- * ANYWHERE ELSE the href is `/#chain` and the click is handed to the router, and this is
- * the half that was wrong. A plain `<a href="/#chain">` is not something the router
+ * ANYWHERE ELSE it is a `Link` to `/#chain`, which the router writes under the reader's own
+ * language (`/fa#chain`), and the click is handed to the router. This is the half that was
+ * wrong. A plain `<a href="/#chain">` is not something the router
  * intercepts, so every section link in the header and the footer tore the whole document
  * down and built it again - a fresh request, a fresh bundle parse, a re-hydration - to
  * reach a heading on another page. Measured from /blog, `window` was a new object on the
@@ -60,11 +61,16 @@ export default component SectionLink(props:
         scrollToSection(props.id);
     };
 
-    <a
-        href={ () => (atHome() ? `#${ props.id }` : `/#${ props.id }`) }
-        class={ () => props.class ?? '' }
-        onClick={ press }
+    <Show
+        when={ () => atHome() }
+        fallback={ () =>
+            <Link to={ `/#${ props.id }` } class={ () => props.class ?? '' } onClick={ press }>
+                { props.children }
+            </Link>
+        }
     >
-        { props.children }
-    </a>
+        <a href={ `#${ props.id }` } class={ () => props.class ?? '' } onClick={ press }>
+            { props.children }
+        </a>
+    </Show>
 }

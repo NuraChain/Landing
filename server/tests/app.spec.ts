@@ -56,7 +56,8 @@ describe('the routes that are not pages', () =>
 describe('which language a page is served in', () =>
 {
     /*
-     * The kit decides, per request, and stamps the answer on the document.
+     * The kit decides where a bare address goes, per request, and stamps the language the url
+     * names on the document it finds there.
      *
      * This is the half no component can do: the choice lives in a cookie and a header that a
      * render cannot see, so before it the shell went out saying `lang="en"` for every reader
@@ -84,8 +85,18 @@ describe('which language a page is served in', () =>
         });
     };
 
-    const document = (headers: Record<string, string>): Promise<string> =>
-        serving().handle(new Request('http://local/blog', { headers: { accept: 'text/html', ...headers } })).then((response) => response.text());
+    /** What a reader ends up holding: the bare address, followed to wherever it sends them. */
+    const document = async (headers: Record<string, string>): Promise<string> =>
+    {
+        const app = serving();
+        const ask = (path: string): Promise<Response> =>
+            app.handle(new Request(`http://local${ path }`, { headers: { accept: 'text/html', ...headers } }));
+        const sent = await ask('/blog');
+
+        expect(sent.status).toBe(302);
+
+        return (await ask(sent.headers.get('location') ?? '')).text();
+    };
 
     it('answers a Persian browser in Persian, mirrored', async () =>
     {
@@ -119,11 +130,12 @@ describe('which language a page is served in', () =>
     it('tells shared caches everything that can decide the answer', async () =>
     {
         // Not just what DID decide it: a cache matches a stored response on the fields that
-        // response named, so a page stamped only with the header would be replayed to a
+        // response named, so a redirect stamped only with the header would be replayed to a
         // reader whose cookie chose another language.
         const response = await serving().handle(new Request('http://local/blog', { headers: { accept: 'text/html' } }));
 
         expect(response.headers.get('vary')).toBe('accept-language, cookie');
+        expect(response.headers.get('cache-control')).toBe('private, no-store');
     });
 });
 

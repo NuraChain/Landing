@@ -1,8 +1,8 @@
 import { Link, useDateFormat, useParams } from 'azerothjs';
 
 import type { PostDetail } from '../api';
-import { NETWORK_NAME, SITE_URL } from '../lib/content/site';
-import { breadcrumbs, excerpt, organization, pageHead } from '../lib/head';
+import { SITE_URL } from '../lib/content/site';
+import { breadcrumbs, excerpt, organization, pageHead, pageUrl, siteTitle, SOCIAL_IMAGE } from '../lib/head';
 import { useLocalizedLoader } from '../lib/localized-loader';
 import { directionOf, useLocale } from '../stores/locale';
 
@@ -48,8 +48,7 @@ export default component Post()
      * url lookup and the body by a different one.
      *
      * Every getter answers something REAL while the post is loading or missing. A title getter
-     * that returns `''` is still a declaration and writes an empty `<title>`; a bare
-     * " — Nura Chain" is worse than the not-found string, which is what a 404 should say
+     * that returns `''` is still a declaration and writes an empty `<title>`, which is worse than the not-found string, which is what a 404 should say
      * anyway. The structured data is omitted entirely until there is an article to describe,
      * because a `BlogPosting` with no headline is a claim about nothing.
      */
@@ -65,11 +64,11 @@ export default component Post()
     };
 
     pageHead({
-        title: () => `${ heading() } — ${ NETWORK_NAME }`,
+        title: () => siteTitle(heading()),
         description: summary,
         // The slug as the READER asked for it: a canonical has to name this page, and while
         // the post is loading there is no resolved slug to name instead.
-        path: `/blog/${ params().slug ?? '' }`,
+        path: () => `/blog/${ params().slug ?? '' }`,
         type: 'article',
         // The language the post was WRITTEN in, which is not always the reader's.
         locale: () => post?.locale ?? locale(),
@@ -95,7 +94,7 @@ export default component Post()
                 return [];
             }
 
-            const canonical = `${ SITE_URL }/blog/${ post.slug }`;
+            const canonical = pageUrl(post.locale, `/blog/${ post.slug }`);
 
             return [
                 {
@@ -104,23 +103,21 @@ export default component Post()
                     headline: post.title,
                     description: summary(),
                     inLanguage: post.locale,
-                    // Every language this same url can be read in: true, because the switcher
-                    // is client-side and the address does not change.
-                    availableLanguage: post.available,
                     datePublished: post.publishedAt ?? undefined,
                     dateModified: post.updatedAt,
                     keywords: post.tags.join(', '),
                     url: canonical,
                     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-                    ...(post.coverImage === null ? {} : { image: [`${ SITE_URL }${ post.coverImage }`] }),
+                    // An article result wants a picture; the site card stands in for a cover.
+                    image: [post.coverImage === null ? SOCIAL_IMAGE.url : `${ SITE_URL }${ post.coverImage }`],
                     // No author system exists, and inventing a byline would be a fabricated
                     // credential in a field search engines read as one.
                     author: organization(),
                     publisher: organization()
                 },
                 breadcrumbs([
-                    { name: 'Home', url: `${ SITE_URL }/` },
-                    { name: 'Blog', url: `${ SITE_URL }/blog` },
+                    { name: t().brand, url: pageUrl(post.locale, '/') },
+                    { name: t().blog.title, url: pageUrl(post.locale, '/blog') },
                     { name: post.title, url: canonical }
                 ])
             ];
@@ -176,7 +173,7 @@ export default component Post()
 
                     <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-faint">
                         <span class="font-label text-xs uppercase tracking-[0.12em]">
-                            { t().blog.published } <bdi dir="ltr" class="font-mono">{ day(post!.publishedAt) }</bdi>
+                            { t().blog.published } <bdi class="font-mono">{ day(post!.publishedAt) }</bdi>
                         </span>
                         <For each={ post!.tags } key={ (name) => name } let={ name }>
                             <span class="border border-line px-2 py-0.5 font-label text-xs uppercase tracking-[0.12em]">{ name }</span>
@@ -200,6 +197,31 @@ export default component Post()
                 <div class="max-w-[68ch]" lang={ post!.locale } dir={ directionOf(post!.locale) }>
                     <Markdown source={ post!.body } />
                 </div>
+
+                { /* Links with the titles in them, in the served document: this is what a crawler
+                     follows from one article to the next, and half the archive was reachable from
+                     a numbered index page and nowhere else. The `bdi` is the index card's - see the
+                     note there. */ }
+                <Show when={ post!.next.length > 0 }>
+                    <nav class="mt-6 flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="read-next">
+                        <h2 id="read-next" class="font-display text-xl font-bold tracking-tight text-ink">{ t().blog.readNext }</h2>
+                        <ul class="grid gap-3 sm:grid-cols-3">
+                            <For each={ post!.next } key={ (card) => card.slug } let={ card }>
+                                <li>
+                                    <Link
+                                        to={ `/blog/${ card.slug }` }
+                                        class="flex h-full flex-col gap-2 border border-line-strong bg-surface p-4 transition-colors hover:border-accent"
+                                    >
+                                        <span class="font-semibold leading-snug text-ink">
+                                            <bdi lang={ card.locale } dir={ directionOf(card.locale) }>{ card.title }</bdi>
+                                        </span>
+                                        <bdi class="mt-auto font-mono text-xs text-faint">{ day(card.publishedAt) }</bdi>
+                                    </Link>
+                                </li>
+                            </For>
+                        </ul>
+                    </nav>
+                </Show>
             </div>
         }
         </Show>

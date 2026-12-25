@@ -3,7 +3,6 @@ import { For } from 'azerothjs';
 import { Code2, Terminal, Zap } from 'lucide';
 
 import { DOWNLOADS, NETWORK_NAME, RELEASES_URL, ROADMAP, SITE_URL } from '../lib/content/site';
-import { HOME_DESCRIPTION, HOME_TITLE } from '../lib/content/page-copy';
 import { organization, pageHead } from '../lib/head';
 import { onReady, reveal, revealItems } from '../lib/motion';
 
@@ -24,32 +23,54 @@ import TokenomicsSection from '../sections/tokenomics.section.azeroth';
 
 export default component Home()
 {
-    const { t } = useLocale();
+    const { t, locale } = useLocale();
 
     /*
      * The site's own front door, and the one head that has to agree with `index.html`.
      *
-     * The shell states the same title and description for every path a page does not own, and
-     * for a reader with no JavaScript before this declaration is applied - so the two are the
-     * same strings on purpose. `WebSite` and `Organization` are what a search engine reads to
-     * name the site and its publisher; there is deliberately no `SearchAction`, because there
-     * is no search box here and describing one is a promise a crawler acts on.
+     * The shell states the English title and description for every path a page does not own, so
+     * the two are the same strings on purpose; every other language states its own. `WebSite`
+     * and `Organization` are what a search engine reads to name the site and its publisher;
+     * there is deliberately no `SearchAction`, because there is no search box here and
+     * describing one is a promise a crawler acts on.
+     *
+     * The wallet is declared as the application it is, on the systems that have a published
+     * build - a null url in `DOWNLOADS` is a "coming soon" tile, and structured data does not
+     * get to say otherwise. No rating, because nobody has collected one.
      */
     pageHead({
-        title: () => HOME_TITLE,
-        description: () => HOME_DESCRIPTION,
-        path: '/',
+        title: () => t().meta.homeTitle,
+        description: () => t().meta.homeDescription,
+        path: () => '/',
         type: 'website',
         jsonLd: () => [
             {
                 '@context': 'https://schema.org',
                 '@type': 'WebSite',
+                '@id': `${ SITE_URL }/#website`,
                 name: NETWORK_NAME,
-                description: HOME_DESCRIPTION,
+                alternateName: 'NuraChain',
+                description: t().meta.homeDescription,
+                inLanguage: locale(),
                 url: `${ SITE_URL }/`,
                 publisher: organization()
             },
-            { '@context': 'https://schema.org', ...organization() }
+            { '@context': 'https://schema.org', ...organization() },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'SoftwareApplication',
+                name: t().wallet.title,
+                alternateName: 'Nura Wallet',
+                description: t().hero.subhead,
+                applicationCategory: 'FinanceApplication',
+                operatingSystem: DOWNLOADS
+                    .filter((build) => build.url !== null && build.id !== 'apk')
+                    .map((build) => build.label)
+                    .join(', '),
+                downloadUrl: RELEASES_URL,
+                offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+                publisher: organization()
+            }
         ]
     });
 

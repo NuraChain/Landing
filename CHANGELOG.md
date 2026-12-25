@@ -7,8 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **An address per language.** `/en/blog/x`, `/fa/blog/x` and eight more, with `hreflang` between
+  them and a sitemap that lists all 700. Every language used to be negotiated behind one
+  address, and Googlebot sends no `Accept-Language` - so it was served English every time and
+  the other nine languages were in no index. The old addresses redirect to the reader's own.
+- **Titles and descriptions in ten languages** for the home page and the blog, which were
+  English in all of them.
+- **Three articles to read next** at the foot of every post. Twenty-five of the fifty were
+  linked from a numbered page of the index and nowhere else; every one is linked from another
+  article now, and a test holds it.
+- **Structured data**: the publisher's own accounts, which is what separates this NURA from an
+  unrelated project under the same ticker, the wallet as an application, and a picture on every
+  article.
+- **The Baziche cluster**: seventeen articles in all ten languages on baziche.com, the games
+  site built on NuraChain - what it is, its games (Hokm, Backgammon, Ludo, Chess), play with
+  friends, turn-based play, leaderboards and seasons, four on what sets it apart, Diamonds and
+  the shop, and an honest one on earning from it. Persian heads and bodies lead with «بازیچه».
+  Every fact was read on 10 December 2026 from the site's own interface and public catalogue;
+  paid tables and markets, which the live catalogue has switched off, are not described.
+
 ### Changed
 
+- **Responses are compressed.** The bundle crosses the wire at 129 KB instead of 455, and an
+  article at about a fifth of its size.
+- **A long headline keeps its end.** " — Nura Chain" is added to a title only where the whole of
+  it still fits a search result.
 - **Every package to its latest release.** Two are majors: anime.js 5, whose changed defaults
   the hero and the section reveals do not depend on, and happy-dom 21, which the suite alone
   uses. TypeScript stays at `^6.0.3`, because the AzerothJS compiler and typescript-eslint do
@@ -17,6 +42,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Page two of the blog named page one as its canonical**, which tells a crawler to drop it and
+  the articles only it lists. Each page is its own now, and a page past the end is `noindex`.
+- **Persian and Arabic dates read in order.** They were pinned left to right, so "۱۹ آذر ۱۴۰۵"
+  came out month, year, day on every article, card and the whitepaper.
+- `/index.html` answered an empty page titled like the home page; it redirects to it.
+- Ten strings in the articles of 23 October used the quote style the lint config refuses, so CI
+  was red on `main`.
 - **One TypeScript in the lockfile.** Both halves carried a nested 7.0.2 that their own
   `^6.0.3` range refuses; they share the hoisted 6.0.3 now.
 - **`cross-spawn` to 7.1.2**, past three injection advisories on Windows. It is a
