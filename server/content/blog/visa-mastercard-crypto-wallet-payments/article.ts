@@ -65,13 +65,13 @@ export const article: Article = {
         },
         fr: {
             title: 'Paiement depuis un portefeuille crypto : le plan Mesh et Visa',
-            summary: "Mesh et Visa veulent que les portefeuilles paient tout commerçant Visa avec des "
-                + "soldes crypto, sans carte. Pas encore lancé ; Mastercard annonçait autre chose."
+            summary: 'Mesh et Visa veulent que les portefeuilles paient tout commerçant Visa avec des '
+                + 'soldes crypto, sans carte. Pas encore lancé ; Mastercard annonçait autre chose.'
         },
         tr: {
             title: 'Kripto cüzdanla ödeme: Mesh ve Visa ne planlıyor, ne zaman',
-            summary: "Mesh ve Visa, cüzdan uygulamalarının kartsız, kripto bakiyeyle her Visa satıcısına "
-                + "ödeme yapmasını istiyor. Henüz yayında değil; Mastercard başka bir şey duyurdu."
+            summary: 'Mesh ve Visa, cüzdan uygulamalarının kartsız, kripto bakiyeyle her Visa satıcısına '
+                + 'ödeme yapmasını istiyor. Henüz yayında değil; Mastercard başka bir şey duyurdu.'
         }
     }
 };

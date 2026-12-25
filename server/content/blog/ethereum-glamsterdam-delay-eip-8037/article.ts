@@ -69,7 +69,7 @@ export const article: Article = {
         tr: {
             title: 'Glamsterdam ertelendi: EIP-8037 güvenlik ekiplerini neden kaygılandırıyor',
             summary: "Ethereum çekirdek geliştiricileri, EIP-8037'nin mevcut sözleşmelere gaz riski nedeniyle "
-                + "Hoodi test ağındaki 26 Ekim Glamsterdam çatallanmasını geri çekti. Yeni tarih yok."
+                + 'Hoodi test ağındaki 26 Ekim Glamsterdam çatallanmasını geri çekti. Yeni tarih yok.'
         }
     }
 };

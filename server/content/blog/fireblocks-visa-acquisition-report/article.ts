@@ -62,7 +62,7 @@ export const article: Article = {
         },
         fr: {
             title: 'Visa et Fireblocks : une info à 2,5 milliards, et un démenti',
-            summary: "Axios a rapporté le 22 octobre 2026 que Visa négociait le rachat de Fireblocks, "
+            summary: 'Axios a rapporté le 22 octobre 2026 que Visa négociait le rachat de Fireblocks, '
                 + 'spécialiste de la conservation crypto, pour 2,5 milliards de dollars. Démenti.'
         },
         tr: {

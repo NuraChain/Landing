@@ -60,7 +60,7 @@ export const article: Article = {
         },
         fr: {
             title: 'JPMorgan porte deux fonds monétaires tokenisés sur Solana',
-            summary: "J.P. Morgan Asset Management a ouvert ses fonds MONY et JLTXX sur Solana le 22 octobre "
+            summary: 'J.P. Morgan Asset Management a ouvert ses fonds MONY et JLTXX sur Solana le 22 octobre '
                 + "2026 aux investisseurs qualifiés américains. Ce qu'ils détiennent, qui peut acheter."
         },
         tr: {

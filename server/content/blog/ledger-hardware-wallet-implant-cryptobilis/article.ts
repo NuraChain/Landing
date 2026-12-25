@@ -62,13 +62,13 @@ export const article: Article = {
         },
         fr: {
             title: 'Implant Ledger : comment les phrases CryptoBilis ont fuité',
-            summary: "Ledger indique que certains appareils vendus par le revendeur malaisien CryptoBilis "
-                + "cachaient un implant envoyant les phrases de récupération en LTE. Pertes : 86-103 M$."
+            summary: 'Ledger indique que certains appareils vendus par le revendeur malaisien CryptoBilis '
+                + 'cachaient un implant envoyant les phrases de récupération en LTE. Pertes : 86-103 M$.'
         },
         tr: {
             title: 'Ledger implantı: CryptoBilis kurtarma ifadeleri nasıl sızdı',
             summary: "Ledger, Malezyalı bayi CryptoBilis'in sattığı bazı cihazlarda kurtarma ifadelerini LTE ile "
-                + "gönderen gizli bir implant olduğunu söylüyor. Kayıp: 86-103 milyon dolar."
+                + 'gönderen gizli bir implant olduğunu söylüyor. Kayıp: 86-103 milyon dolar.'
         }
     }
 };
